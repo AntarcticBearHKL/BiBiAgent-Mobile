@@ -74,6 +74,7 @@ final class FeedView extends FrameLayout {
     private final int frictionlessSlop;
     private float frictionlessSpeed;
     private long frictionlessStartAt;
+    private long frictionlessLastScrollNs;
     private float gestureDownX;
     private float gestureDownY;
     private long gestureStartAt;
@@ -196,6 +197,7 @@ final class FeedView extends FrameLayout {
         this.frictionlessSpeed = 0.0f;
         this.frictionlessLoadAttempts = 0;
         this.frictionlessRemainder = 0.0f;
+        this.frictionlessLastScrollNs = 0L;
         this.frameLastNs = 0L;
         this.driveFrame = new Choreographer.FrameCallback() {
         final FeedView f$0 = FeedView.this; // from class: com.bibiagent.app.FeedView$$ExternalSyntheticLambda1
@@ -294,6 +296,9 @@ final class FeedView extends FrameLayout {
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
                 if (FeedView.this.immersiveMode) {
                     return;
+                }
+                if (dy != 0 && (FeedView.this.frictionlessMonitoring || FeedView.this.frictionlessActive)) {
+                    FeedView.this.frictionlessLastScrollNs = System.nanoTime();
                 }
                 if (!FeedView.this.isFrictionless()) {
                     FeedView.this.maybeLoadMore();
@@ -1598,8 +1603,9 @@ final class FeedView extends FrameLayout {
         this.frictionlessLastOffset = this.list.computeVerticalScrollOffset();
         this.frictionlessSpeed = 0.0f;
         this.frictionlessLoadAttempts = 0;
+        this.frictionlessLastScrollNs = System.nanoTime();
         this.main.removeCallbacks(this.monitorTick);
-        this.main.postDelayed(this.monitorTick, 40L);
+        this.main.postDelayed(this.monitorTick, 16L);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -1612,7 +1618,7 @@ final class FeedView extends FrameLayout {
             long now = System.currentTimeMillis();
             long elapsed = now - this.frictionlessLastAt;
             int offset = this.list.computeVerticalScrollOffset();
-            if (elapsed >= 40) {
+            if (elapsed >= 8) {
                 float speed = ((offset - this.frictionlessLastOffset) * 1000.0f) / elapsed;
                 this.frictionlessSpeed = speed;
                 this.frictionlessLastOffset = offset;
@@ -1624,7 +1630,7 @@ final class FeedView extends FrameLayout {
                 }
             }
             if (this.list.getScrollState() != 0 && this.list.canScrollVertically(1) && now - this.frictionlessStartAt <= 2500) {
-                this.main.postDelayed(this.monitorTick, 40L);
+                this.main.postDelayed(this.monitorTick, 16L);
             } else {
                 stopFrictionless(true);
             }
@@ -1632,13 +1638,22 @@ final class FeedView extends FrameLayout {
     }
 
     private void lockFrictionless() {
+        long lastNs = this.frictionlessLastScrollNs;
         this.frictionlessMonitoring = false;
         this.frictionlessLocked = true;
         this.frictionlessActive = true;
         this.frictionlessLoadAttempts = 0;
         this.frictionlessRemainder = 0.0f;
+        // Hand off on the exact frame after the last fling movement. The first
+        // cruise frame then covers the full interval since that movement, so
+        // the deceleration flows into the constant cruise without a dropped
+        // frame (stopScroll() + waiting two vsyncs caused the visible hitch).
+        long nowNs = System.nanoTime();
+        if (lastNs <= 0L || lastNs > nowNs || nowNs - lastNs > 100_000_000L) {
+            lastNs = nowNs;
+        }
         this.list.stopScroll();
-        this.frameLastNs = 0L;
+        this.frameLastNs = lastNs;
         Choreographer.getInstance().removeFrameCallback(this.driveFrame);
         Choreographer.getInstance().postFrameCallback(this.driveFrame);
     }
@@ -1650,16 +1665,13 @@ final class FeedView extends FrameLayout {
                 stopFrictionless(true);
                 return;
             }
-            if (this.frameLastNs == 0) {
-                this.frameLastNs = frameTimeNanos;
-                Choreographer.getInstance().postFrameCallback(this.driveFrame);
-                return;
-            }
-            float dt = Math.min(0.1f, Math.max(0.0f, (frameTimeNanos - this.frameLastNs) / 1.0E9f));
+            long previousNs = this.frameLastNs;
             this.frameLastNs = frameTimeNanos;
+            float dt = Math.min(0.1f, Math.max(0.0f, (frameTimeNanos - previousNs) / 1.0E9f));
             if (dt <= 0.0f) {
-                Choreographer.getInstance().postFrameCallback(this.driveFrame);
-                return;
+                // Clock-domain / duplicate-vsync fallback: keep moving one
+                // nominal display frame instead of stalling the cruise.
+                dt = 1.0f / 60.0f;
             }
             if (!this.list.canScrollVertically(1)) {
                 this.frictionlessRemainder = 0.0f;
@@ -1720,6 +1732,8 @@ final class FeedView extends FrameLayout {
         this.frictionlessSpeed = 0.0f;
         this.frictionlessLoadAttempts = 0;
         this.frictionlessRemainder = 0.0f;
+        this.frictionlessLastScrollNs = 0L;
+        this.frameLastNs = 0L;
         this.main.removeCallbacks(this.monitorTick);
         Choreographer.getInstance().removeFrameCallback(this.driveFrame);
         if (wasActive) {

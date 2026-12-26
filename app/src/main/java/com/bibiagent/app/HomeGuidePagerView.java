@@ -12,20 +12,24 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
 /**
- * One full-screen onboarding surface with two horizontally sliding pages:
- * home mode choice (page 0) and swipe-to-search setting (page 1). Both pages
- * stay attached for the whole flow so moving between them is a direct,
- * seamless slide instead of closing one guide and opening another.
+ * One full-screen onboarding surface with three horizontally sliding pages:
+ * home mode choice (page 0), swipe-to-search setting (page 1) and frictionless
+ * mode setting (page 2). All pages stay attached for the whole flow so moving
+ * between them is a direct, seamless slide instead of closing one guide and
+ * opening another.
  */
 final class HomeGuidePagerView extends FrameLayout {
     interface Listener {
         void onFinish(HomeGuidePagerView view);
     }
 
+    private static final int PAGE_COUNT = 3;
+
     private Listener listener;
     private final HomeModeGuideView modePage;
     private final HomeSearchGuideView searchPage;
-    private final boolean modeWasRequired;
+    private final HomeFrictionlessGuideView frictionlessPage;
+    private final int startPage;
     private final int touchSlop;
 
     private float pagePosition;
@@ -37,12 +41,12 @@ final class HomeGuidePagerView extends FrameLayout {
     private ValueAnimator pageAnimator;
     private boolean finished;
 
-    HomeGuidePagerView(Context context, boolean startOnSearch, Listener listener) {
+    HomeGuidePagerView(Context context, int startPage, Listener listener) {
         super(context);
         this.listener = listener;
-        this.modeWasRequired = !startOnSearch;
+        this.startPage = Math.max(0, Math.min(PAGE_COUNT - 1, startPage));
         this.touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-        this.pagePosition = startOnSearch ? 1f : 0f;
+        this.pagePosition = this.startPage;
         setBackgroundColor(NativeTheme.background(context));
         setClipChildren(true);
         setClickable(true);
@@ -60,19 +64,29 @@ final class HomeGuidePagerView extends FrameLayout {
         searchPage = new HomeSearchGuideView(context, new HomeSearchGuideView.Listener() {
             @Override
             public void onDone(HomeSearchGuideView view) {
-                finishGuide();
+                if (finished) return;
+                animatePageTo(2f);
             }
         });
         addView(searchPage, new FrameLayout.LayoutParams(-1, -1));
+
+        frictionlessPage = new HomeFrictionlessGuideView(context, new HomeFrictionlessGuideView.Listener() {
+            @Override
+            public void onDone(HomeFrictionlessGuideView view) {
+                finishGuide();
+            }
+        });
+        addView(frictionlessPage, new FrameLayout.LayoutParams(-1, -1));
     }
 
     boolean handleBack() {
         if (finished) return true;
         if (pagePosition >= 0.5f) {
-            if (!modeWasRequired) {
-                finishGuide();
+            int current = Math.round(pagePosition);
+            if (current > startPage) {
+                animatePageTo(Math.max(0, current - 1));
             } else {
-                animatePageTo(0f);
+                finishGuide();
             }
             return true;
         }
@@ -96,6 +110,7 @@ final class HomeGuidePagerView extends FrameLayout {
         recycleVelocity();
         if (modePage != null) modePage.destroy();
         if (searchPage != null) searchPage.destroy();
+        if (frictionlessPage != null) frictionlessPage.destroy();
         listener = null;
     }
 
@@ -162,7 +177,7 @@ final class HomeGuidePagerView extends FrameLayout {
                 }
                 if (dragging) {
                     float width = Math.max(1f, getWidth());
-                    float next = Math.max(0f, Math.min(1f, downPage - (dx / width)));
+                    float next = Math.max(0f, Math.min(PAGE_COUNT - 1, downPage - (dx / width)));
                     setPagePosition(next);
                 }
                 return true;
@@ -178,9 +193,14 @@ final class HomeGuidePagerView extends FrameLayout {
                 recycleVelocity();
                 if (dragging) {
                     dragging = false;
-                    int target = pagePosition >= 0.5f ? 1 : 0;
-                    if (velocityX < -420f) target = 1;
-                    else if (velocityX > 420f) target = 0;
+                    int target = Math.max(0, Math.min(PAGE_COUNT - 1, Math.round(pagePosition)));
+                    if (velocityX < -420f) {
+                        target = Math.min(PAGE_COUNT - 1,
+                            Math.max(0, (int) Math.floor(pagePosition + 0.0001f) + 1));
+                    } else if (velocityX > 420f) {
+                        target = Math.max(0,
+                            Math.min(PAGE_COUNT - 1, (int) Math.ceil(pagePosition - 0.0001f) - 1));
+                    }
                     animatePageTo(target);
                 }
                 return true;
@@ -193,7 +213,7 @@ final class HomeGuidePagerView extends FrameLayout {
     private void animatePageTo(final float target) {
         cancelPageAnimator();
         final float from = pagePosition;
-        float clamped = Math.max(0f, Math.min(1f, target));
+        float clamped = Math.max(0f, Math.min(PAGE_COUNT - 1, target));
         if (Math.abs(clamped - from) < 0.001f) {
             setPagePosition(clamped);
             return;
@@ -224,16 +244,17 @@ final class HomeGuidePagerView extends FrameLayout {
     }
 
     private void setPagePosition(float value) {
-        pagePosition = Math.max(0f, Math.min(1f, value));
+        pagePosition = Math.max(0f, Math.min(PAGE_COUNT - 1, value));
         updatePagerTranslations();
     }
 
     private void updatePagerTranslations() {
-        if (modePage == null || searchPage == null) return;
+        if (modePage == null || searchPage == null || frictionlessPage == null) return;
         float width = getWidth();
         if (width <= 0f) return;
         modePage.setTranslationX(-pagePosition * width);
         searchPage.setTranslationX((1f - pagePosition) * width);
+        frictionlessPage.setTranslationX((2f - pagePosition) * width);
     }
 
     private void recycleVelocity() {

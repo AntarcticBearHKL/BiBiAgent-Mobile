@@ -2267,6 +2267,7 @@ public final class MainActivity extends Activity implements FeedView.Host, MyVie
         }
         boolean modeSeen = TutorialSettings.seen(this, HomeModeGuideView.KEY);
         boolean searchSeen = TutorialSettings.seen(this, HomeSearchGuideView.KEY);
+        boolean frictionlessSeen = TutorialSettings.seen(this, HomeFrictionlessGuideView.KEY);
         if (!modeSeen) {
             maybeShowHomeGuide(0);
             if (this.homeGuide != null) {
@@ -2276,9 +2277,13 @@ public final class MainActivity extends Activity implements FeedView.Host, MyVie
         if (this.tutorialView != null) {
             return;
         }
-        // Home onboarding: mode -> swipe-to-search setting -> swipe up toolbar.
+        // Home onboarding: mode -> swipe-to-search -> frictionless -> swipe up toolbar.
         if (!searchSeen && this.pendingTourKey.isEmpty()) {
             maybeShowHomeGuide(1);
+            return;
+        }
+        if (!frictionlessSeen && this.pendingTourKey.isEmpty()) {
+            maybeShowHomeGuide(2);
             return;
         }
         if (!TutorialSettings.seen(this, PageTourView.TOUR_FEED)
@@ -2290,10 +2295,13 @@ public final class MainActivity extends Activity implements FeedView.Host, MyVie
     private void maybeShowHomeGuide() {
         boolean modeSeen = TutorialSettings.seen(this, HomeModeGuideView.KEY);
         boolean searchSeen = TutorialSettings.seen(this, HomeSearchGuideView.KEY);
+        boolean frictionlessSeen = TutorialSettings.seen(this, HomeFrictionlessGuideView.KEY);
         if (!modeSeen) {
             maybeShowHomeGuide(0);
         } else if (!searchSeen) {
             maybeShowHomeGuide(1);
+        } else if (!frictionlessSeen) {
+            maybeShowHomeGuide(2);
         }
     }
 
@@ -2328,14 +2336,15 @@ public final class MainActivity extends Activity implements FeedView.Host, MyVie
                 this.pendingTourKey = "";
             }
         } else {
-            if (TutorialSettings.seen(this, HomeSearchGuideView.KEY)) {
+            String key = startPage == 1 ? HomeSearchGuideView.KEY : HomeFrictionlessGuideView.KEY;
+            if (TutorialSettings.seen(this, key)) {
                 return;
             }
             if (!this.pendingTourKey.isEmpty()) {
                 return;
             }
         }
-        HomeGuidePagerView view = new HomeGuidePagerView(this, startPage == 1,
+        HomeGuidePagerView view = new HomeGuidePagerView(this, startPage,
             new HomeGuidePagerView.Listener() {
                 @Override
                 public void onFinish(HomeGuidePagerView v) {
@@ -2364,6 +2373,7 @@ public final class MainActivity extends Activity implements FeedView.Host, MyVie
         guide.destroy();
         TutorialSettings.markSeen(this, HomeModeGuideView.KEY);
         TutorialSettings.markSeen(this, HomeSearchGuideView.KEY);
+        TutorialSettings.markSeen(this, HomeFrictionlessGuideView.KEY);
         int mode = HomeFeedLayout.mode(this);
         if (this.feed != null) {
             this.feed.applyFeedLayoutMode(mode);
