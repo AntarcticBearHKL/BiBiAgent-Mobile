@@ -23,7 +23,7 @@ final class SettingsToggle extends View {
         this.accentColor = NativeTheme.TAB_PINK;
         this.textPaint.setTextSize(NativeTheme.dp(context, 12.0f));
         this.textPaint.setTypeface(NativeTheme.bodyTypeface());
-        this.textPaint.setTextAlign(Paint.Align.LEFT);
+        this.textPaint.setTextAlign(Paint.Align.CENTER);
         setClickable(true);
         setFocusable(true);
         updateAppearance();
@@ -71,7 +71,7 @@ final class SettingsToggle extends View {
             return;
         }
         float baseline = (getHeight() / 2.0f) - ((this.textPaint.ascent() + this.textPaint.descent()) / 2.0f);
-        canvas.drawText(this.checked ? "ON" : "OFF", 0.0f, baseline, this.textPaint);
+        canvas.drawText(this.checked ? "ON" : "OFF", getWidth() / 2.0f, baseline, this.textPaint);
     }
 
     @Override // android.view.View

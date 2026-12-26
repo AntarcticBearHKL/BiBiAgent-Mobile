@@ -866,21 +866,21 @@ final class SettingsHomeView extends FrameLayout implements SideLyingMode.Listen
         LinearLayout linearLayoutRow = row();
         TextView titleView = titleView(title);
         linearLayoutRow.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        FrameLayout trailing = new FrameLayout(this.context);
-        LinearLayout.LayoutParams trailingParams = new LinearLayout.LayoutParams(dp(72.0f), -1);
-        linearLayoutRow.addView(trailing, trailingParams);
         TextView valueView = null;
         if (value != null && !value.isEmpty()) {
+            FrameLayout trailing = new FrameLayout(this.context);
+            LinearLayout.LayoutParams trailingParams = new LinearLayout.LayoutParams(dp(72.0f), -1);
+            linearLayoutRow.addView(trailing, trailingParams);
             valueView = valueView(value);
             FrameLayout.LayoutParams valueParams = new FrameLayout.LayoutParams(dp(56.0f), -2, 8388627);
             trailing.addView(valueView, valueParams);
+            TextView chevron = new TextView(this.context);
+            chevron.setText("›");
+            chevron.setTextSize(2, 15.0f);
+            chevron.setTextColor(NativeTheme.tertiary(this.context));
+            FrameLayout.LayoutParams chevronParams = new FrameLayout.LayoutParams(-2, -2, 8388629);
+            trailing.addView(chevron, chevronParams);
         }
-        TextView chevron = new TextView(this.context);
-        chevron.setText("›");
-        chevron.setTextSize(2, 15.0f);
-        chevron.setTextColor(NativeTheme.tertiary(this.context));
-        FrameLayout.LayoutParams chevronParams = new FrameLayout.LayoutParams(-2, -2, 8388629);
-        trailing.addView(chevron, chevronParams);
         linearLayoutRow.setOnClickListener(new View.OnClickListener() {
         final SettingsHomeView f$0 = SettingsHomeView.this; // from class: com.bibiagent.app.SettingsHomeView$$ExternalSyntheticLambda0
             @Override // android.view.View.OnClickListener
@@ -895,8 +895,12 @@ final class SettingsHomeView extends FrameLayout implements SideLyingMode.Listen
     private void addInfo(String title, String value) {
         LinearLayout linearLayoutRow = row();
         linearLayoutRow.addView(titleView(title), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        FrameLayout trailing = new FrameLayout(this.context);
+        LinearLayout.LayoutParams trailingParams = new LinearLayout.LayoutParams(dp(72.0f), -1);
+        linearLayoutRow.addView(trailing, trailingParams);
         TextView valueView = valueView(value);
-        linearLayoutRow.addView(valueView, new LinearLayout.LayoutParams(-2, -2));
+        valueView.setGravity(17);
+        trailing.addView(valueView, new FrameLayout.LayoutParams(-1, -2, 8388627));
         this.list.addView(linearLayoutRow, rowParams());
     }
 
