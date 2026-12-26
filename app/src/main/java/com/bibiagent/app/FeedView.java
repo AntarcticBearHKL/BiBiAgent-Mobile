@@ -63,7 +63,12 @@ final class FeedView extends FrameLayout {
     private int restoredScrollIndex;
     private int restoredScrollOffset;
     private int fresh;
+    private static final float FRICTIONLESS_DRAG = 1.5f;
+
     private boolean frictionlessActive;
+    private float frictionlessCruiseSpeed;
+    private double frictionlessElapsed;
+    private float frictionlessStartSpeed;
     private long frictionlessLastAt;
     private int frictionlessLastOffset;
     private int frictionlessLoadAttempts;
@@ -195,6 +200,9 @@ final class FeedView extends FrameLayout {
         this.frictionlessLastAt = 0L;
         this.frictionlessLastOffset = 0;
         this.frictionlessSpeed = 0.0f;
+        this.frictionlessStartSpeed = 0.0f;
+        this.frictionlessCruiseSpeed = 0.0f;
+        this.frictionlessElapsed = 0.0;
         this.frictionlessLoadAttempts = 0;
         this.frictionlessRemainder = 0.0f;
         this.frictionlessLastScrollNs = 0L;
@@ -414,6 +422,7 @@ final class FeedView extends FrameLayout {
                 FeedView.this.suppressCardTapForTouch = FeedView.this.isFeedMoving();
                 FeedView.this.stopFrictionless(false);
             }
+            float launchSpeed = 0.0f;
             if (FrictionlessSettings.enabled(this.val$context)) {
                 switch (event.getActionMasked()) {
                     case 0:
@@ -429,7 +438,7 @@ final class FeedView extends FrameLayout {
                             this.touchTracker.computeCurrentVelocity(1000);
                             float vy = this.touchTracker.getYVelocity();
                             if (vy < this.val$context.getResources().getDisplayMetrics().density * (-900.0f) && canScrollVertically(1)) {
-                                FeedView.this.frictionlessPending = true;
+                                launchSpeed = -vy;
                             }
                             this.touchTracker.recycle();
                             this.touchTracker = null;
@@ -465,7 +474,12 @@ final class FeedView extends FrameLayout {
                     }, 120L);
                 }
             }
-            return super.dispatchTouchEvent(event);
+            boolean handled = super.dispatchTouchEvent(event);
+            if (launchSpeed > 0.0f && FrictionlessSettings.enabled(this.val$context)
+                && !FeedView.this.immersiveMode && canScrollVertically(1)) {
+                FeedView.this.startFrictionlessMotion(launchSpeed);
+            }
+            return handled;
         }
     }
 
@@ -1590,6 +1604,33 @@ final class FeedView extends FrameLayout {
         updatePreparedTarget();
     }
 
+    /**
+     * Take over an upward fling at release velocity. The feed starts at the
+     * finger's own speed, decelerates along a smooth exponential drag curve
+     * and merges into the constant frictionless cruise speed without any
+     * stop, jump or frame gap.
+     */
+    private void startFrictionlessMotion(float releaseSpeedPxPerSec) {
+        if (!FrictionlessSettings.enabled(this.context) || this.immersiveMode) {
+            return;
+        }
+        float cruise = FrictionlessSettings.cruisePxPerSecond(this.context);
+        float start = Math.max(releaseSpeedPxPerSec, cruise);
+        this.frictionlessPending = false;
+        this.frictionlessMonitoring = false;
+        this.frictionlessLocked = true;
+        this.frictionlessActive = true;
+        this.frictionlessStartSpeed = start;
+        this.frictionlessCruiseSpeed = cruise;
+        this.frictionlessElapsed = 0.0;
+        this.frictionlessRemainder = 0.0f;
+        this.frictionlessLoadAttempts = 0;
+        this.list.stopScroll();
+        this.frameLastNs = System.nanoTime();
+        Choreographer.getInstance().removeFrameCallback(this.driveFrame);
+        Choreographer.getInstance().postFrameCallback(this.driveFrame);
+    }
+
     /* JADX INFO: Access modifiers changed from: private */
     public void beginFrictionlessMonitor() {
         if (this.frictionlessActive || this.frictionlessMonitoring || !FrictionlessSettings.enabled(this.context)) {
@@ -1712,7 +1753,18 @@ final class FeedView extends FrameLayout {
                 return;
             }
             this.frictionlessLoadAttempts = 0;
-            this.frictionlessRemainder += FrictionlessSettings.cruisePxPerSecond(this.context) * dt;
+            double t0 = this.frictionlessElapsed;
+            double t1 = t0 + dt;
+            double drag = FRICTIONLESS_DRAG;
+            double cruise = this.frictionlessCruiseSpeed;
+            double excess = Math.max(0.0, this.frictionlessStartSpeed - cruise);
+            // Integral of v(t) = cruise + excess * exp(-drag * t):
+            // velocity starts at the release speed and eases asymptotically
+            // into the frictionless cruise speed with continuous slope.
+            double distance = cruise * dt
+                + (excess / drag) * (Math.exp(-drag * t0) - Math.exp(-drag * t1));
+            this.frictionlessElapsed = t1;
+            this.frictionlessRemainder += (float) distance;
             int delta = (int) this.frictionlessRemainder;
             if (delta > 0) {
                 this.frictionlessRemainder -= delta;
@@ -1730,6 +1782,9 @@ final class FeedView extends FrameLayout {
         this.frictionlessPending = false;
         this.frictionlessLocked = false;
         this.frictionlessSpeed = 0.0f;
+        this.frictionlessStartSpeed = 0.0f;
+        this.frictionlessCruiseSpeed = 0.0f;
+        this.frictionlessElapsed = 0.0;
         this.frictionlessLoadAttempts = 0;
         this.frictionlessRemainder = 0.0f;
         this.frictionlessLastScrollNs = 0L;
