@@ -441,6 +441,15 @@ final class NativeTheme {
         return drawable;
     }
 
+    /** Owner page top card: flush to the screen top, rounded only at the bottom. */
+    static GradientDrawable ownerSheetGradient(Context context, long followers, float bottomRadiusPx) {
+        GradientDrawable drawable = new GradientDrawable(GradientDrawable.Orientation.TL_BR, ownerGradientColors(context, followers));
+        float radius = Math.max(0.0f, bottomRadiusPx);
+        drawable.setCornerRadii(new float[]{0.0f, 0.0f, 0.0f, 0.0f, radius, radius, radius, radius});
+        drawable.setStroke(Math.max(1, dp(context, 0.5f)), hairline(context));
+        return drawable;
+    }
+
     static int blend(int from, int to, float amount) {
         float t = Math.max(0.0f, Math.min(1.0f, amount));
         int a = Math.round(Color.alpha(from) + ((Color.alpha(to) - Color.alpha(from)) * t));
