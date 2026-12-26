@@ -3,6 +3,7 @@ package com.biibiagent.app;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -49,6 +50,7 @@ final class DanmakuSettingsDialog {
         toggleHost.addView(toggle, new FrameLayout.LayoutParams(NativeTheme.dp(context, 72.0f), NativeTheme.dp(context, 52.0f), 8388627));
         toggleRow.addView(toggleHost, new LinearLayout.LayoutParams(NativeTheme.dp(context, 72.0f), -1));
         linearLayout.addView(toggleRow, new LinearLayout.LayoutParams(-1, NativeTheme.dp(context, 52.0f)));
+        addWeightRow(linearLayout, context);
         addSlider(linearLayout, context, "不透明度", 0.0f, 100.0f, 1.0f, DanmakuSettings.opacity(context), new Function() {
             @Override // java.util.function.Function
             public final Object apply(Object obj) {
@@ -98,6 +100,68 @@ final class DanmakuSettingsDialog {
 
     static /* synthetic */ String lambda$show$2(Float value) {
         return Math.round(value.floatValue()) + "%";
+    }
+
+    private static void addWeightRow(LinearLayout parent, final Context context) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(16);
+        row.setMinimumHeight(NativeTheme.dp(context, 48.0f));
+        TextView title = new TextView(context);
+        title.setText("字体粗细");
+        title.setTextSize(2, 13.0f);
+        title.setTextColor(NativeTheme.foreground(context));
+        title.setTypeface(NativeTheme.titleTypeface());
+        row.addView(title, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        final TextView[] chips = new TextView[DanmakuSettings.WEIGHT_LABELS.length];
+        LinearLayout options = new LinearLayout(context);
+        options.setOrientation(LinearLayout.HORIZONTAL);
+        options.setGravity(16);
+        for (int i = 0; i < chips.length; i += 1) {
+            final int weight = i;
+            TextView chip = new TextView(context);
+            chip.setText(DanmakuSettings.WEIGHT_LABELS[i]);
+            chip.setTextSize(2, 12.0f);
+            chip.setGravity(17);
+            chip.setSingleLine(true);
+            chip.setIncludeFontPadding(false);
+            chip.setPadding(NativeTheme.dp(context, 10.0f), NativeTheme.dp(context, 6.0f),
+                NativeTheme.dp(context, 10.0f), NativeTheme.dp(context, 6.0f));
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    Haptics.tap(view);
+                    DanmakuSettings.setWeight(context, weight);
+                    refreshWeightChips(context, chips);
+                }
+            });
+            LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(-2, -2);
+            if (i > 0) chipParams.leftMargin = NativeTheme.dp(context, 6.0f);
+            options.addView(chip, chipParams);
+            chips[i] = chip;
+        }
+        refreshWeightChips(context, chips);
+        row.addView(options, new LinearLayout.LayoutParams(-2, -2));
+        parent.addView(row, new LinearLayout.LayoutParams(-1, NativeTheme.dp(context, 48.0f)));
+    }
+
+    private static void refreshWeightChips(Context context, TextView[] chips) {
+        int selected = DanmakuSettings.weight(context);
+        for (int i = 0; i < chips.length; i += 1) {
+            boolean active = i == selected;
+            chips[i].setTextColor(active ? NativeTheme.TAB_PINK : NativeTheme.secondary(context));
+            chips[i].setTypeface(active ? NativeTheme.titleTypeface() : NativeTheme.bodyTypeface());
+            if (active) {
+                GradientDrawable bg = NativeTheme.rounded(NativeTheme.tabPill(context), NativeTheme.dp(context, 14.0f));
+                bg.setStroke(Math.max(1, NativeTheme.dp(context, 0.7f)), NativeTheme.tabPillStroke(context));
+                chips[i].setBackground(bg);
+            } else {
+                chips[i].setBackground(null);
+            }
+        }
     }
 
     static /* synthetic */ String lambda$show$4(Float value) {

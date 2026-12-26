@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Log;
@@ -66,6 +67,7 @@ final class DanmakuView extends FrameLayout {
     private int spawnIndex;
     private float speedFactor;
     private float textSizePercent;
+    private int fontWeight;
     private final Runnable ticker;
     private boolean ticking;
 
@@ -200,6 +202,26 @@ final class DanmakuView extends FrameLayout {
         this.opacity = Math.max(0.1f, Math.min(1.0f, DanmakuSettings.opacity(this.context) / 100.0f));
         this.speedFactor = Math.max(0.5f, Math.min(2.0f, DanmakuSettings.speed(this.context) / 100.0f));
         this.areaFraction = Math.max(0.05f, Math.min(1.0f, DanmakuSettings.area(this.context) / 100.0f));
+        int weight = DanmakuSettings.weight(this.context);
+        if (weight != this.fontWeight) {
+            this.fontWeight = weight;
+            if (this.textureCache != null) {
+                this.textureCache.evictAll();
+            }
+        }
+        Typeface typeface = typefaceForWeight(this.fontWeight);
+        this.paint.setTypeface(typeface);
+        this.measurePaint.setTypeface(typeface);
+    }
+
+    private static Typeface typefaceForWeight(int weight) {
+        if (weight == DanmakuSettings.WEIGHT_THIN) {
+            return NativeTheme.lightTypeface();
+        }
+        if (weight == DanmakuSettings.WEIGHT_BOLD) {
+            return NativeTheme.boldTypeface();
+        }
+        return NativeTheme.bodyTypeface();
     }
 
     @Override // android.view.ViewGroup, android.view.View
@@ -692,7 +714,7 @@ final class DanmakuView extends FrameLayout {
     }
 
     private boolean spawn(Item item, long now) {
-        float textSp = Math.max(8.0f, (this.textSizePercent * 13.0f) / 100.0f);
+        float textSp = Math.max(8.0f, (this.textSizePercent * DanmakuSettings.BASE_TEXT_SP) / 100.0f);
         float textPx = TypedValue.applyDimension(2, textSp, getResources().getDisplayMetrics());
         float laneHeight = Math.max(NativeTheme.dp(this.context, 24.0f), NativeTheme.dp(this.context, 6.0f) + textPx);
         int lanes = Math.max(1, (int) ((getHeight() * this.areaFraction) / laneHeight));
@@ -760,7 +782,7 @@ final class DanmakuView extends FrameLayout {
     }
 
     private Bitmap texture(String text, float measured, float textPx, int color, float laneHeight) {
-        String key = color + ":" + Math.round(textPx * 10.0f) + ":" + text;
+        String key = this.fontWeight + ":" + color + ":" + Math.round(textPx * 10.0f) + ":" + text;
         Bitmap cached = this.textureCache.get(key);
         if (cached != null) {
             return cached;

@@ -12,11 +12,19 @@ final class DanmakuSettings {
     static final float DEFAULT_OPACITY = 88.0f;
     static final float DEFAULT_SIZE = 100.0f;
     static final float DEFAULT_SPEED = 100.0f;
+    /** Base size at 100%: the old 13sp default scaled by 120% is the new baseline. */
+    static final float BASE_TEXT_SP = 15.6f;
+    static final int WEIGHT_THIN = 0;
+    static final int WEIGHT_REGULAR = 1;
+    static final int WEIGHT_BOLD = 2;
+    static final int DEFAULT_WEIGHT = WEIGHT_REGULAR;
+    static final String[] WEIGHT_LABELS = {"细体", "常规", "粗体"};
     static final String KEY_AREA = "danmaku_area_percent";
     static final String KEY_ENABLED = "danmaku_enabled";
     static final String KEY_OPACITY = "danmaku_opacity";
     static final String KEY_SIZE = "danmaku_size";
     static final String KEY_SPEED = "danmaku_speed";
+    static final String KEY_WEIGHT = "danmaku_weight";
 
     private DanmakuSettings() {
     }
@@ -63,6 +71,22 @@ final class DanmakuSettings {
 
     static void setArea(Context context, float value) {
         prefs(context).edit().putFloat(KEY_AREA, snapArea(value)).apply();
+    }
+
+    static int weight(Context context) {
+        return clampInt(prefs(context).getInt(KEY_WEIGHT, DEFAULT_WEIGHT), WEIGHT_THIN, WEIGHT_BOLD);
+    }
+
+    static void setWeight(Context context, int value) {
+        prefs(context).edit().putInt(KEY_WEIGHT, clampInt(value, WEIGHT_THIN, WEIGHT_BOLD)).apply();
+    }
+
+    static String weightLabel(int value) {
+        return WEIGHT_LABELS[clampInt(value, WEIGHT_THIN, WEIGHT_BOLD)];
+    }
+
+    private static int clampInt(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     static float snapArea(float value) {

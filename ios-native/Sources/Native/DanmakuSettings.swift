@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 enum DanmakuSettings {
   static let areaPercentKey = "danmaku_area_percent"
@@ -7,6 +8,29 @@ enum DanmakuSettings {
   static let areaStep: Float = 5
   static let areaMinimum: Float = 5
   static let areaMaximum: Float = 100
+  /// Base size at 100%: the old 13pt default scaled by 120% is the new baseline.
+  static let baseTextSize: CGFloat = 15.6
+  static let weightKey = "danmaku_weight"
+  static let weightLabels = ["细体", "常规", "粗体"]
+  static let defaultWeight = 1
+
+  static func weight(defaults: UserDefaults = .standard) -> Int {
+    let value = defaults.object(forKey: weightKey) == nil
+      ? defaultWeight : defaults.integer(forKey: weightKey)
+    return max(0, min(weightLabels.count - 1, value))
+  }
+
+  static func setWeight(_ value: Int, defaults: UserDefaults = .standard) {
+    defaults.set(max(0, min(weightLabels.count - 1, value)), forKey: weightKey)
+  }
+
+  static func fontWeight(_ weight: Int) -> UIFont.Weight {
+    switch weight {
+    case 0: return .regular
+    case 2: return .bold
+    default: return .medium
+    }
+  }
 
   /// Percentage of the usable screen height, measured from the top, that may
   /// carry scrolling danmaku. Values are kept on a 5% grid.

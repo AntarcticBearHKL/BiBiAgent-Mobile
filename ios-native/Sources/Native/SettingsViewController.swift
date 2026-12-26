@@ -163,6 +163,11 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
       .toggle(title: "弹幕显示", isOn: storedBool("danmaku_enabled", true)) { value in
         UserDefaults.standard.set(value, forKey: "danmaku_enabled")
       },
+      .navigation(
+        title: "字体粗细",
+        value: DanmakuSettings.weightLabels[DanmakuSettings.weight()]) {
+        [weak self] in self?.showDanmakuWeightDrawer()
+      },
       .slider(
         title: "不透明度",
         fraction: storedFloat("danmaku_opacity", 88) / 100,
@@ -364,6 +369,19 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
       .list(options: FeedTimeFilter.allCases.map { $0.title },
             selected: FeedFilterSettings.timeFilter.title) { [weak self] value in
         FeedFilterSettings.timeFilter = FeedTimeFilter.from(title: value)
+        self?.rebuildSections()
+      },
+    ])
+  }
+
+  private func showDanmakuWeightDrawer() {
+    presentDrawer([
+      .list(options: DanmakuSettings.weightLabels,
+            selected: DanmakuSettings.weightLabels[DanmakuSettings.weight()]) {
+        [weak self] value in
+        if let index = DanmakuSettings.weightLabels.firstIndex(of: value) {
+          DanmakuSettings.setWeight(index)
+        }
         self?.rebuildSections()
       },
     ])

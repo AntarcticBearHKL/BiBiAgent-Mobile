@@ -87,6 +87,8 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
   private var danmakuOpacity: Float = 88
   private var danmakuSize: Float = 100
   private var danmakuSpeed: Float = 100
+  private var danmakuWeight: Int = DanmakuSettings.defaultWeight
+  private var danmakuWeightControl: UISegmentedControl?
   private var detailMid: Int64 = 0
   private var dismissPan: UIPanGestureRecognizer?
   private var closeSwipePan: UIPanGestureRecognizer?
@@ -368,6 +370,7 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
       ? 100 : defaults.float(forKey: "danmaku_size")
     danmakuSpeed = defaults.object(forKey: "danmaku_speed") == nil
       ? 100 : defaults.float(forKey: "danmaku_speed")
+    danmakuWeight = DanmakuSettings.weight(defaults: defaults)
     danmakuAreaPercent = DanmakuSettings.areaPercent(defaults: defaults)
 
     if embedded {
@@ -634,6 +637,8 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
     danmakuPanel.addArrangedSubview(settingsSeparator())
     danmakuPanel.addArrangedSubview(makeDanmakuSwitchRow("弹幕显示", isOn: danmakuOn))
     danmakuPanel.addArrangedSubview(settingsSeparator())
+    danmakuPanel.addArrangedSubview(makeDanmakuWeightRow())
+    danmakuPanel.addArrangedSubview(settingsSeparator())
     danmakuPanel.addArrangedSubview(makeDanmakuSliderRow(
       "不透明度", min: 0, max: 100, value: danmakuOpacity, tag: 0))
     danmakuPanel.addArrangedSubview(settingsSeparator())
@@ -672,6 +677,43 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
       toggle.centerYAnchor.constraint(equalTo: row.centerYAnchor),
     ])
     return row
+  }
+
+  private func makeDanmakuWeightRow() -> UIView {
+    let row = UIView()
+    row.heightAnchor.constraint(equalToConstant: 48).isActive = true
+    let label = UILabel()
+    label.text = "字体粗细"
+    label.font = NativeTheme.font(12.5, weight: .medium)
+    label.textColor = NativeTheme.foreground
+    row.addSubview(label)
+    label.translatesAutoresizingMaskIntoConstraints = false
+    let control = UISegmentedControl(items: DanmakuSettings.weightLabels)
+    control.selectedSegmentIndex = danmakuWeight
+    control.selectedSegmentTintColor = NativeTheme.tabPill
+    control.setTitleTextAttributes([.font: NativeTheme.font(12, weight: .medium),
+                                    .foregroundColor: NativeTheme.secondary], for: .normal)
+    control.setTitleTextAttributes([.font: NativeTheme.font(12, weight: .semibold),
+                                    .foregroundColor: NativeTheme.navBlue], for: .selected)
+    control.addTarget(self, action: #selector(danmakuWeightChanged(_:)), for: .valueChanged)
+    row.addSubview(control)
+    control.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      label.leadingAnchor.constraint(equalTo: row.leadingAnchor),
+      label.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+      control.trailingAnchor.constraint(equalTo: row.trailingAnchor),
+      control.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+      control.leadingAnchor.constraint(greaterThanOrEqualTo: label.trailingAnchor, constant: 12),
+      control.widthAnchor.constraint(greaterThanOrEqualToConstant: 156),
+    ])
+    danmakuWeightControl = control
+    return row
+  }
+
+  @objc private func danmakuWeightChanged(_ sender: UISegmentedControl) {
+    danmakuWeight = sender.selectedSegmentIndex
+    DanmakuSettings.setWeight(danmakuWeight)
+    onDanmakuSettingsChanged?()
   }
 
   private func makeDanmakuSliderRow(_ title: String, min: Float, max: Float,

@@ -486,8 +486,10 @@ final class DanmakuOverlayView: UIView {
       ? 100.0 : Double(defaults.float(forKey: "danmaku_speed"))
     let areaPercent = DanmakuSettings.areaPercent(defaults: defaults)
 
+    let weight = DanmakuSettings.weight(defaults: defaults)
     let font = NativeTheme.font(
-      max(8, 13 * CGFloat(sizePercent / 100)), weight: .medium)
+      max(8, DanmakuSettings.baseTextSize * CGFloat(sizePercent / 100)),
+      weight: DanmakuSettings.fontWeight(weight))
     let alpha = CGFloat(max(0.1, min(1, opacityPercent / 100)))
     let laneHeight = max(24, ceil(font.lineHeight) + 6)
     let fraction = CGFloat(areaPercent / 100)

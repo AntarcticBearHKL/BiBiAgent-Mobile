@@ -306,6 +306,15 @@ final class MyViewController: UIViewController, UIGestureRecognizerDelegate {
                         isOn: storedBool("danmaku_enabled", true)) { value in
       defaults.set(value, forKey: "danmaku_enabled")
     })
+    let weight = DanmakuSettings.weight(defaults: defaults)
+    rows.append(.gridChoices(label: "字体粗细",
+                             options: DanmakuSettings.weightLabels,
+                             selected: DanmakuSettings.weightLabels[weight],
+                             columns: 3) { name in
+      if let index = DanmakuSettings.weightLabels.firstIndex(of: name) {
+        DanmakuSettings.setWeight(index, defaults: defaults)
+      }
+    })
     rows.append(.slider(label: "不透明度", min: 0, max: 100,
                         value: storedFloat("danmaku_opacity", 88),
                         unit: "%", step: 1, format: nil) { value in

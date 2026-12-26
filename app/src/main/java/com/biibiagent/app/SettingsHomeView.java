@@ -74,6 +74,7 @@ final class SettingsHomeView extends FrameLayout implements SideLyingMode.Listen
     private TextView themeValue;
     private final String[] themeValues;
     private TextView sourceValue;
+    private TextView danmakuWeightValue;
 
     interface Host {
         void settingsFeedFilterChanged();
@@ -386,6 +387,12 @@ final class SettingsHomeView extends FrameLayout implements SideLyingMode.Listen
             @Override // com.biibiagent.app.SettingsToggle.OnCheckedChangeListener
             public final void onCheckedChanged(SettingsToggle settingsToggle, boolean z) {
                 this.f$0.lambda$rebuild$4(settingsToggle, z);
+            }
+        });
+        this.danmakuWeightValue = addNavigation("字体粗细", DanmakuSettings.weightLabel(DanmakuSettings.weight(this.context)), new Runnable() {
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsHomeView.this.showDanmakuWeightDrawer();
             }
         });
         addDanmakuSlider("不透明度", 0.0f, 100.0f, 1.0f, DanmakuSettings.opacity(this.context), new Function() {
@@ -1360,6 +1367,18 @@ final class SettingsHomeView extends FrameLayout implements SideLyingMode.Listen
                         ? "已切换为官方 App 游客推荐（账号个性化请使用 B站 Web）"
                         : "已切换推荐来源，首页将重新加载",
                     Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void showDanmakuWeightDrawer() {
+        showDrawer(DanmakuSettings.WEIGHT_LABELS, DanmakuSettings.weight(this.context), new Picker() {
+            @Override
+            public void onPick(int index) {
+                DanmakuSettings.setWeight(SettingsHomeView.this.context, index);
+                if (SettingsHomeView.this.danmakuWeightValue != null) {
+                    SettingsHomeView.this.danmakuWeightValue.setText(DanmakuSettings.weightLabel(index));
+                }
             }
         });
     }
