@@ -28,7 +28,7 @@ enum NetworkPrewarm {
         URLSession.shared.dataTask(with: request) { _, response, error in
           let ms = Int((CACurrentMediaTime() - started) * 1000)
           let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-          BiBiAgentTrace.mark(
+          BiiBiiAgentTrace.mark(
             "net",
             "prewarm \(url.host ?? "?") \(ms)ms status=\(status) err=\(error == nil ? "-" : "y")")
         }.resume()

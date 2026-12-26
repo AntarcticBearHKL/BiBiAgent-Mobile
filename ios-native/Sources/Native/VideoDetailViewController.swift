@@ -261,7 +261,7 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
 
     playLabel.font = NativeTheme.numberFont(10.5)
     playLabel.textColor = NativeTheme.playCountColor(item.play)
-    playLabel.text = (item.playText.isEmpty ? bibiagentCount(item.play) : item.playText) + "播放"
+    playLabel.text = (item.playText.isEmpty ? biibiagentCount(item.play) : item.playText) + "播放"
 
     dateLabel.font = NativeTheme.numberFont(10.5)
     dateLabel.textColor = NativeTheme.freshnessColor(item.pubdate)
@@ -960,9 +960,9 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
       ? NativeTheme.favoritePastelActive : NativeTheme.favoritePastel
     shareIcon.image = UIImage(systemName: "square.and.arrow.up", withConfiguration: config)
     shareIcon.tintColor = NativeTheme.sharePastel
-    likeValue.text = bibiagentCount(likeCount)
-    favoriteValue.text = bibiagentCount(favoriteCount)
-    coinValue.text = bibiagentCount(coinCount)
+    likeValue.text = biibiagentCount(likeCount)
+    favoriteValue.text = biibiagentCount(favoriteCount)
+    coinValue.text = biibiagentCount(coinCount)
     coinIcon.setCoins(userCoins, animated: animatedCoin)
   }
 
@@ -1135,17 +1135,17 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
   private func loadDetail() {
     BiliAPI.shared.videoInfo(item.bvid) { [weak self] result in
       guard let self = self, case .success(let json) = result else { return }
-      let title = bibiagentString(json["title"])
+      let title = biibiagentString(json["title"])
       if !title.isEmpty { self.titleLabel.text = title }
-      let desc = bibiagentString(json["desc"])
+      let desc = biibiagentString(json["desc"])
       if !desc.isEmpty {
         self.setDescription(desc)
       }
-      let pic = bibiagentHTTPS(bibiagentString(json["pic"]))
+      let pic = biibiagentHTTPS(biibiagentString(json["pic"]))
       if !pic.isEmpty { ImageLoader.shared.load(pic, into: self.cover) }
-      let owner = bibiagentString(json["owner"])
-      let face = bibiagentHTTPS(bibiagentString(json["ownerFace"]))
-      self.detailMid = bibiagentInt64(json["mid"])
+      let owner = biibiagentString(json["owner"])
+      let face = biibiagentHTTPS(biibiagentString(json["ownerFace"]))
+      self.detailMid = biibiagentInt64(json["mid"])
       if let list = json["owners"] as? [[String: Any]] {
         let parsed = list.map { VideoOwner(json: $0) }
         if !parsed.isEmpty {
@@ -1154,41 +1154,41 @@ final class VideoDetailViewController: UIViewController, UIGestureRecognizerDele
       } else if self.owners.isEmpty, self.detailMid > 0 {
         self.applyOwners([VideoOwner(mid: self.detailMid, name: owner, face: face)])
       }
-      self.detailAid = bibiagentInt64(json["aid"])
-      self.detailBvid = bibiagentString(json["bvid"])
+      self.detailAid = biibiagentInt64(json["aid"])
+      self.detailBvid = biibiagentString(json["bvid"])
       if !self.detailBvid.isEmpty {
         self.bvidLabel.text = self.detailBvid
       }
-      let duration = bibiagentString(json["duration"])
+      let duration = biibiagentString(json["duration"])
       if !duration.isEmpty {
         self.timeLabel.text = duration
         self.durationChip.text = duration
       }
-      let pubdate = bibiagentInt64(json["pubdate"])
+      let pubdate = biibiagentInt64(json["pubdate"])
       let date = Self.dateText(pubdate)
       if !date.isEmpty {
         self.dateLabel.text = date
         self.dateLabel.textColor = NativeTheme.freshnessColor(pubdate)
       }
       if let stat = json["stat"] as? [String: Any] {
-        let views = bibiagentInt64(stat["view"])
+        let views = biibiagentInt64(stat["view"])
         if views > 0 {
-          self.playLabel.text = bibiagentCount(views) + "播放"
+          self.playLabel.text = biibiagentCount(views) + "播放"
           self.playLabel.textColor = NativeTheme.playCountColor(views)
         }
-        self.likeCount = bibiagentInt64(stat["like"])
-        self.favoriteCount = bibiagentInt64(stat["favorite"])
-        self.coinCount = bibiagentInt64(stat["coin"])
+        self.likeCount = biibiagentInt64(stat["like"])
+        self.favoriteCount = biibiagentInt64(stat["favorite"])
+        self.coinCount = biibiagentInt64(stat["coin"])
       }
-      self.liked = bibiagentBool(json["liked"])
-      self.faved = bibiagentBool(json["faved"])
-      self.userCoins = max(0, min(2, bibiagentInt(json["coined"])))
+      self.liked = biibiagentBool(json["liked"])
+      self.faved = biibiagentBool(json["faved"])
+      self.userCoins = max(0, min(2, biibiagentInt(json["coined"])))
       if let rows = json["favoriteFolders"] as? [[String: Any]] {
         self.favoriteFolders = rows.map { row in
-          FavoriteFolder(id: bibiagentInt64(row["id"]),
-                         title: bibiagentString(row["title"]),
-                         count: bibiagentInt(row["count"]),
-                         faved: bibiagentBool(row["faved"]))
+          FavoriteFolder(id: biibiagentInt64(row["id"]),
+                         title: biibiagentString(row["title"]),
+                         count: biibiagentInt(row["count"]),
+                         faved: biibiagentBool(row["faved"]))
         }
         if self.favoriteFolders.contains(where: { $0.faved }) {
           self.faved = true

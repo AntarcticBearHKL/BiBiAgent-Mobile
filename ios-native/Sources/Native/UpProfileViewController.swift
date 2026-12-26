@@ -417,7 +417,7 @@ final class UpProfileViewController: UIViewController, UITableViewDataSource,
     signLabel.text = cached.sign
     signLabel.isHidden = cached.sign.isEmpty
     if cached.follower > 0 {
-      fansLabel.text = "\(bibiagentCount(cached.follower)) 粉丝"
+      fansLabel.text = "\(biibiagentCount(cached.follower)) 粉丝"
       fansLabel.isHidden = false
     } else {
       fansLabel.text = nil

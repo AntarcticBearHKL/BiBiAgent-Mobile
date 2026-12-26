@@ -174,11 +174,11 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
     }
 
     if reset {
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed",
         "immersive setItems reset from=\(preservedIndex) to=\(currentIndex) count=\(items.count) handoff=\(handoffTaken)")
     } else if items.count > oldCount {
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed", "immersive setItems append count=\(items.count)")
     }
     if reset && active && !items.isEmpty && !handoffTaken {
@@ -231,7 +231,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
   }
 
   func stop() {
-    BiBiAgentTrace.mark("feed", "immersive stop")
+    BiiBiiAgentTrace.mark("feed", "immersive stop")
     stopLoadFeedbackTimer()
     saveCurrentProgress()
     suspended = true
@@ -347,7 +347,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
     // instead of adopting a dead video track.
     guard let videoItem = engine.player.currentItem,
           videoItem.status != .failed else {
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "media",
         "immersive handback dead video; reload page \(currentIndex)")
       engine.stop()
@@ -358,7 +358,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
       activate(currentIndex)
       return
     }
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "media",
       "immersive handback status=\(videoItem.status.rawValue) tcs=\(engine.player.timeControlStatus.rawValue) layer=\(engine.playerLayer.player != nil)")
     self.engine = engine
@@ -411,7 +411,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self, weak engine] in
       guard let self = self, let engine = engine,
             self.engine === engine else { return }
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "media",
         "immersive handback +0.6s tcs=\(engine.player.timeControlStatus.rawValue) rate=\(String(format: "%.2f", engine.player.rate)) ready=\(engine.playerLayer.isReadyForDisplay)")
     }
@@ -601,9 +601,9 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
       guard let self = self, self.token == token, !self.handoffTaken,
             self.currentItem?.bvid == item.bvid else { return }
       guard case .success(let info) = result else { return }
-      let direct = bibiagentInt64(info["cid"])
+      let direct = biibiagentInt64(info["cid"])
       let pages = info["pages"] as? [[String: Any]] ?? []
-      let pageCid = pages.first.map { bibiagentInt64($0["cid"]) } ?? 0
+      let pageCid = pages.first.map { biibiagentInt64($0["cid"]) } ?? 0
       let resolved = direct > 0 ? direct : pageCid
       if resolved > 0 {
         if self.items.indices.contains(self.currentIndex) {
@@ -756,7 +756,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
     page: ImmersivePageView,
     item: VideoItem
   ) {
-    BiBiAgentTrace.mark("media", "immersive adopt preloaded \(item.bvid)")
+    BiiBiiAgentTrace.mark("media", "immersive adopt preloaded \(item.bvid)")
     let old = engine
     old.onReady = nil
     old.onError = nil
@@ -1042,7 +1042,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
     guard let preload = preloadedVideos.removeValue(forKey: key) else {
       return nil
     }
-    BiBiAgentTrace.mark("media", "immersive preload hit \(item.bvid)")
+    BiiBiiAgentTrace.mark("media", "immersive preload hit \(item.bvid)")
     guard let current = preload.engine.player.currentItem,
           current.status != .failed else {
       preload.engine.stop()
@@ -1076,7 +1076,7 @@ final class ImmersiveFeedView: UIView, UIScrollViewDelegate {
     autoAdvanceToken += 1
     let token = autoAdvanceToken
     scroll.isUserInteractionEnabled = false
-    BiBiAgentTrace.mark("feed", "auto advance \(currentIndex) -> \(next)")
+    BiiBiiAgentTrace.mark("feed", "auto advance \(currentIndex) -> \(next)")
     let target = CGPoint(x: 0, y: CGFloat(next) * scroll.bounds.height)
     scroll.setContentOffset(target, animated: true)
     // The scroll delegate normally finishes this. The fallback covers an
@@ -1482,24 +1482,24 @@ private final class ImmersivePageView: UIView {
       guard self.currentBvid == bvid,
             self.actionRevision == revision,
             case .success(let info) = result else { return }
-      let resolvedAid = bibiagentInt64(info["aid"])
+      let resolvedAid = biibiagentInt64(info["aid"])
       if resolvedAid > 0 {
         self.actionAid = resolvedAid
       }
       if let stat = info["stat"] as? [String: Any] {
-        self.likeCount = bibiagentInt64(stat["like"])
-        self.favoriteCount = bibiagentInt64(stat["favorite"])
-        self.coinCount = bibiagentInt64(stat["coin"])
+        self.likeCount = biibiagentInt64(stat["like"])
+        self.favoriteCount = biibiagentInt64(stat["favorite"])
+        self.coinCount = biibiagentInt64(stat["coin"])
       }
-      self.liked = bibiagentBool(info["liked"])
-      self.faved = bibiagentBool(info["faved"])
-      self.userCoins = max(0, min(2, bibiagentInt(info["coined"])))
+      self.liked = biibiagentBool(info["liked"])
+      self.faved = biibiagentBool(info["faved"])
+      self.userCoins = max(0, min(2, biibiagentInt(info["coined"])))
       if let rows = info["favoriteFolders"] as? [[String: Any]] {
         self.favoriteFolders = rows.map { row in
-          FavoriteFolder(id: bibiagentInt64(row["id"]),
-                         title: bibiagentString(row["title"]),
-                         count: bibiagentInt(row["count"]),
-                         faved: bibiagentBool(row["faved"]))
+          FavoriteFolder(id: biibiagentInt64(row["id"]),
+                         title: biibiagentString(row["title"]),
+                         count: biibiagentInt(row["count"]),
+                         faved: biibiagentBool(row["faved"]))
         }
         if self.favoriteFolders.contains(where: { $0.faved }) {
           self.faved = true
@@ -1517,17 +1517,17 @@ private final class ImmersivePageView: UIView {
       withConfiguration: config)
     likeIcon.tintColor = liked
       ? NativeTheme.likePastelActive : NativeTheme.likePastel
-    likeLabel.text = bibiagentCount(likeCount)
+    likeLabel.text = biibiagentCount(likeCount)
 
     coinIcon.setCoins(userCoins, animated: animatedCoin)
-    coinLabel.text = bibiagentCount(coinCount)
+    coinLabel.text = biibiagentCount(coinCount)
 
     favoriteIcon.image = UIImage(
       systemName: faved ? "star.fill" : "star",
       withConfiguration: config)
     favoriteIcon.tintColor = faved
       ? NativeTheme.favoritePastelActive : NativeTheme.favoritePastel
-    favoriteLabel.text = bibiagentCount(favoriteCount)
+    favoriteLabel.text = biibiagentCount(favoriteCount)
   }
 
   private var hostViewController: UIViewController? {
@@ -1551,7 +1551,7 @@ private final class ImmersivePageView: UIView {
     BiliAPI.shared.videoInfo(bvid) { [weak self] result in
       guard let self = self, self.currentBvid == bvid,
             case .success(let info) = result else { return }
-      let aid = bibiagentInt64(info["aid"])
+      let aid = biibiagentInt64(info["aid"])
       if aid > 0 {
         self.actionAid = aid
         completion(aid)

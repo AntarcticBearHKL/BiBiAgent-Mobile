@@ -9,7 +9,7 @@ Debug builds use the local debug keystore:
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
-CI publishes `bibiagent-debug` / `android-debug` APK artifacts.
+CI publishes `biibiagent-debug` / `android-debug` APK artifacts.
 
 Release builds use the same local debug keystore so the release APK can be
 installed over an existing debug install:
@@ -35,11 +35,11 @@ Publish convention (always upload the signed `app-release.apk`):
 ```powershell
 # Stable: normal release, vX.Y.Z, versionCode must increase.
 gh release create v1.0.2 app\build\outputs\apk\release\app-release.apk `
-  --title "BiBiAgent Mobile 1.0.2" --notes "正式版更新说明"
+  --title "BiiBiiAgent Mobile 1.0.2" --notes "正式版更新说明"
 
 # Beta: prerelease, vX.Y.Z-beta.N, versionName "X.Y.Z-beta.N", versionCode higher than the last beta/stable.
 gh release create v1.0.3-beta.1 app\build\outputs\apk\release\app-release.apk `
-  --title "BiBiAgent Mobile 1.0.3 Beta 1" --prerelease --notes "测试版更新说明"
+  --title "BiiBiiAgent Mobile 1.0.3 Beta 1" --prerelease --notes "测试版更新说明"
 ```
 
 In the GitHub web UI, mark beta releases with **Set as a pre-release** (or
@@ -57,15 +57,15 @@ Local unsigned build (macOS):
 ```bash
 cd ios-native
 xcodegen generate
-xcodebuild -project BiBiAgent.xcodeproj -scheme BiBiAgent \
+xcodebuild -project BiiBiiAgent.xcodeproj -scheme BiiBiiAgent \
   -configuration Release -sdk iphoneos \
   -destination 'generic/platform=iOS' \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 ```
 
-For a physical iPhone, open the generated project in Xcode, select the `BiBiAgent`
+For a physical iPhone, open the generated project in Xcode, select the `BiiBiiAgent`
 target, set your Personal Team and a unique bundle identifier, then Run. The
-default bundle identifier is `com.bibiagent.app`.
+default bundle identifier is `com.biibiagent.app`.
 
 The app uses the audio background mode for PiP/background playback. It does not
 need a local network server or any web entitlements.

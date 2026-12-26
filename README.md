@@ -1,4 +1,4 @@
-# BiBiAgent-Mobile
+# BiiBiiAgent-Mobile
 
 哔哔姬移动端 — native iOS + Android Bilibili video client. The app contains **no
 WebView, HTML, CSS, JavaScript, local web server, or bundled web UI**.
@@ -102,7 +102,7 @@ Actions. Locally (macOS):
 ```bash
 cd ios-native
 xcodegen generate
-xcodebuild -project BiBiAgent.xcodeproj -scheme BiBiAgent \
+xcodebuild -project BiiBiiAgent.xcodeproj -scheme BiiBiiAgent \
   -configuration Release -sdk iphoneos \
   -destination 'generic/platform=iOS' \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build

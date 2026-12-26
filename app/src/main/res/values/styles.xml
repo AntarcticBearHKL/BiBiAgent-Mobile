@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.BiBiAgent" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.BiiBiiAgent" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">@font/alibaba_puhuiti</item>
-        <item name="android:textViewStyle">@style/Widget.BiBiAgent.TextView</item>
-        <item name="android:buttonStyle">@style/Widget.BiBiAgent.Button</item>
-        <item name="android:editTextStyle">@style/Widget.BiBiAgent.EditText</item>
+        <item name="android:textViewStyle">@style/Widget.BiiBiiAgent.TextView</item>
+        <item name="android:buttonStyle">@style/Widget.BiiBiiAgent.Button</item>
+        <item name="android:editTextStyle">@style/Widget.BiiBiiAgent.EditText</item>
     </style>
 
-    <style name="Theme.BiBiAgent.Launch" parent="@style/Theme.BiBiAgent">
+    <style name="Theme.BiiBiiAgent.Launch" parent="@style/Theme.BiiBiiAgent">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
@@ -17,7 +17,7 @@
         <item name="android:windowIsTranslucent">true</item>
     </style>
 
-    <style name="Theme.BiBiAgent.Home" parent="@style/Theme.BiBiAgent">
+    <style name="Theme.BiiBiiAgent.Home" parent="@style/Theme.BiiBiiAgent">
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
@@ -25,17 +25,17 @@
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 
-    <style name="Widget.BiBiAgent.TextView" parent="@android:style/Widget.Material.TextView">
+    <style name="Widget.BiiBiiAgent.TextView" parent="@android:style/Widget.Material.TextView">
         <item name="android:fontFamily">@font/alibaba_puhuiti</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="Widget.BiBiAgent.Button" parent="@android:style/Widget.Material.Button">
+    <style name="Widget.BiiBiiAgent.Button" parent="@android:style/Widget.Material.Button">
         <item name="android:fontFamily">@font/alibaba_puhuiti</item>
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="Widget.BiBiAgent.EditText" parent="@android:style/Widget.Material.EditText">
+    <style name="Widget.BiiBiiAgent.EditText" parent="@android:style/Widget.Material.EditText">
         <item name="android:fontFamily">@font/alibaba_puhuiti</item>
         <item name="android:textFontWeight">500</item>
     </style>

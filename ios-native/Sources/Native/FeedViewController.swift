@@ -460,7 +460,7 @@ final class FeedViewController: UIViewController,
     let appendStart = items.count
     let anchor = captureFeedAnchor()
     pendingAppendAnchor = anchor
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "append begin old=\(items.count) add=\(incoming.count) offset=\(String(format: "%.0f", table.contentOffset.y)) size=\(String(format: "%.0f", table.contentSize.height)) grid=\(HomeFeedLayout.isGrid)")
     items.append(contentsOf: incoming)
@@ -501,7 +501,7 @@ final class FeedViewController: UIViewController,
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
       self.loadMoreIfNeeded()
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed",
         "post append offset=\(String(format: "%.0f", self.table.contentOffset.y)) size=\(String(format: "%.0f", self.table.contentSize.height)) dragging=\(self.table.isDragging) decel=\(self.table.isDecelerating)")
       if let anchor = self.pendingAppendAnchor {
@@ -509,7 +509,7 @@ final class FeedViewController: UIViewController,
             && !self.isFrictionlessScrolling {
           self.restoreFeedAnchor(anchor, reason: "post")
         } else {
-          BiBiAgentTrace.mark("feed", "anchor post skipped while scrolling")
+          BiiBiiAgentTrace.mark("feed", "anchor post skipped while scrolling")
         }
         self.pendingAppendAnchor = nil
       }
@@ -606,7 +606,7 @@ final class FeedViewController: UIViewController,
     let before = table.contentOffset.y
     guard abs(target - before) > 0.5 else { return }
     table.setContentOffset(CGPoint(x: 0, y: target), animated: false)
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "anchor \(reason) key=\(anchor.key) \(String(format: "%.0f", before))->\(String(format: "%.0f", target)) sy=\(String(format: "%.0f", anchor.screenY))")
   }
@@ -622,12 +622,12 @@ final class FeedViewController: UIViewController,
   private func appendLoadedRows(from oldCount: Int) {    let newCount = items.count
     guard newCount > oldCount else { return }
     let offsetBefore = table.contentOffset
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "rows insert old=\(oldCount) new=\(newCount) rows=\(table.numberOfRows(inSection: 0)) offset=\(String(format: "%.0f", offsetBefore.y)) size=\(String(format: "%.0f", table.contentSize.height)) grid=\(HomeFeedLayout.isGrid)")
     let restoreOffset = {
       guard self.table.contentOffset != offsetBefore else { return }
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed",
         "rows insert shifted \(String(format: "%.0f", offsetBefore.y))->\(String(format: "%.0f", self.table.contentOffset.y))")
       self.table.setContentOffset(offsetBefore, animated: false)
@@ -663,7 +663,7 @@ final class FeedViewController: UIViewController,
         self.table.insertRows(at: insertPaths, with: .none)
       }, completion: { _ in
         self.table.layoutIfNeeded()
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "feed",
           "rows inserted offset=\(String(format: "%.0f", self.table.contentOffset.y)) size=\(String(format: "%.0f", self.table.contentSize.height))")
         restoreOffset()
@@ -977,7 +977,7 @@ final class FeedViewController: UIViewController,
     gridShifting = false
     lastOffset = table.contentOffset.y
     gridLastFocusRow = max(0, focus.row - rows)
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "gridQueue shift remove=\(rows) append=\(rows) activeRows=\(gridBuffer.activeRowCount) pendingRows=\(gridBuffer.pendingRowCount) focusRow=\(gridLastFocusRow)")
     prefetchGridPlayURLs(force: true)
@@ -1012,7 +1012,7 @@ final class FeedViewController: UIViewController,
     defer {
       let elapsed = CACurrentMediaTime() - cellStart
       if elapsed > 0.004 {
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "feed", "cell row=\(indexPath.row) \(Int(elapsed * 1000))ms")
       }
     }
@@ -1128,7 +1128,7 @@ final class FeedViewController: UIViewController,
     scheduleGridQueueCheck()
     if abs(delta) > 120, !scrollView.isTracking,
        !scrollView.isDragging, !scrollView.isDecelerating {
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed",
         "unexpected scroll \(String(format: "%.0f", scrollView.contentOffset.y - delta))->\(String(format: "%.0f", scrollView.contentOffset.y)) dragging=false items=\(items.count)")
     }
@@ -1145,7 +1145,7 @@ final class FeedViewController: UIViewController,
     if decelerate, FrictionlessSettings.enabled {
       let velocity = scrollView.panGestureRecognizer.velocity(in: scrollView).y
       let maxOffset = maxFrictionlessOffset(scrollView)
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed",
         "frictionless velocity=\(Int(velocity)) offset=\(String(format: "%.0f", scrollView.contentOffset.y)) max=\(String(format: "%.0f", maxOffset))")
       if velocity < -FrictionlessSettings.triggerVelocity,
@@ -1249,7 +1249,7 @@ final class FeedViewController: UIViewController,
     frictionlessWindowTime = now
     frictionlessWindowOffset = scrollView.contentOffset.y
     startFrictionlessLink()
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "frictionless monitor offset=\(String(format: "%.0f", scrollView.contentOffset.y)) speed=\(Int(frictionlessSpeed))")
   }
@@ -1302,7 +1302,7 @@ final class FeedViewController: UIViewController,
     table.setContentOffset(offset, animated: false)
     frictionlessAnchorTime = CACurrentMediaTime()
     frictionlessAnchorOffset = offset.y
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "frictionless lock offset=\(String(format: "%.0f", offset.y)) speed=\(Int(frictionlessSpeed))")
   }
@@ -1312,7 +1312,7 @@ final class FeedViewController: UIViewController,
     if frictionlessLastTickAt > 0 {
       let delta = tickNow - frictionlessLastTickAt
       if delta > 0.015 {
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "feed",
           "frictionless hitch \(Int(delta * 1000))ms offset=\(Int(table.contentOffset.y)) loading=\(loading)")
       }
@@ -1356,7 +1356,7 @@ final class FeedViewController: UIViewController,
         if !loading {
           if frictionlessLoadAttempts < 2 {
             frictionlessLoadAttempts += 1
-            BiBiAgentTrace.mark(
+            BiiBiiAgentTrace.mark(
               "feed",
               "frictionless page wait attempt=\(frictionlessLoadAttempts)")
             load(reset: false)
@@ -1379,7 +1379,7 @@ final class FeedViewController: UIViewController,
                            animated: false)
     let elapsed = CACurrentMediaTime() - start
     if elapsed > 0.005 {
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "feed", "frictionless offset \(Int(elapsed * 1000))ms")
     }
   }
@@ -1398,7 +1398,7 @@ final class FeedViewController: UIViewController,
     if restartPreview {
       resumeAfterFrictionless()
     }
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "feed",
       "frictionless stop offset=\(String(format: "%.0f", table.contentOffset.y))")
   }
@@ -1720,8 +1720,8 @@ final class FeedViewController: UIViewController,
 /// the cursor across refreshes (but start a new stream after a long pause), so
 /// pulling to refresh does not put the same videos back on top.
 private enum RecommendSeedStore {
-  private static let nextKey = "bibiagent_recommend_next_fresh"
-  private static let atKey = "bibiagent_recommend_fresh_at"
+  private static let nextKey = "biibiagent_recommend_next_fresh"
+  private static let atKey = "biibiagent_recommend_fresh_at"
   private static let window: TimeInterval = 6 * 60 * 60
 
   static var next: Int {

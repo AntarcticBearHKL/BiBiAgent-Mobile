@@ -1,13 +1,13 @@
-# BiBiAgent 构建下载器
+# BiiBiiAgent 构建下载器
 
-`BiBiAgent-BuildWatcher.ps1` 是桌面上那个小窗口的源码。
+`BiiBiiAgent-BuildWatcher.ps1` 是桌面上那个小窗口的源码。
 
 ## 用途
 
-- 读取 `AntarcticBearHKL/BiBiAgent-Mobile` 最近成功的 `ios-native` 和 `android-debug` 运行
+- 读取 `AntarcticBearHKL/BiiBiiAgent-Mobile` 最近成功的 `ios-native` 和 `android-debug` 运行
 - 显示运行号、提交、时间，以及 **IPA / APK 安装包的实际大小**
 - 点“下载双端”把两个安装包直接下载到**桌面**：
-  - `C:\Users\antar\Desktop\bibiagent-ios-unsigned.ipa`
+  - `C:\Users\antar\Desktop\biibiagent-ios-unsigned.ipa`
   - `C:\Users\antar\Desktop\app-debug.apk`
 - 优先下载 GitHub Release 上的 IPA/APK，不再下载几十 MB 的 Actions artifact ZIP
 - 如果 Release 资产暂时不可用，才回退到 Actions artifact
@@ -19,7 +19,7 @@
 ## 运行
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\BiBiAgent-BuildWatcher.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\BiiBiiAgent-BuildWatcher.ps1
 ```
 
 桌面快捷方式使用同样的命令，但加了 `-WindowStyle Hidden`，所以只显示窗口，不显示控制台。

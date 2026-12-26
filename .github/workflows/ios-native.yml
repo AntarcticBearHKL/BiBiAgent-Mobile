@@ -34,8 +34,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project BiBiAgent.xcodeproj \
-            -scheme BiBiAgent \
+            -project BiiBiiAgent.xcodeproj \
+            -scheme BiiBiiAgent \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -48,21 +48,21 @@ jobs:
           test -n "$APP"
           mkdir -p artifacts/Payload
           cp -R "$APP" artifacts/Payload/
-          (cd artifacts && zip -qry bibiagent-ios-unsigned.ipa Payload)
+          (cd artifacts && zip -qry biibiagent-ios-unsigned.ipa Payload)
 
       - name: Publish unsigned IPA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view ios-unsigned >/dev/null 2>&1 || gh release create ios-unsigned --title "iOS unsigned build" --notes "Unsigned IPA built from $GITHUB_SHA."
-          gh release upload ios-unsigned ios-native/artifacts/bibiagent-ios-unsigned.ipa --clobber
+          gh release upload ios-unsigned ios-native/artifacts/biibiagent-ios-unsigned.ipa --clobber
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bibiagent-ios-native
+          name: biibiagent-ios-native
           path: |
-            ios-native/artifacts/bibiagent-ios-unsigned.ipa
+            ios-native/artifacts/biibiagent-ios-unsigned.ipa
             ios-native/artifacts/*.log
           if-no-files-found: warn
           retention-days: 14

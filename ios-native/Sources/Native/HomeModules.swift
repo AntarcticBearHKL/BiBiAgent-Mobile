@@ -37,9 +37,9 @@ enum HomeModules {
                   group: "社区", source: "fish", defaultOn: false),
   ]
 
-  private static let statesKey = "bibiagent.home.modules"
-  private static let currentKey = "bibiagent.home.moduleId"
-  private static let migratedKey = "bibiagent.home.migrated.v2"
+  private static let statesKey = "biibiagent.home.modules"
+  private static let currentKey = "biibiagent.home.moduleId"
+  private static let migratedKey = "biibiagent.home.migrated.v2"
 
   static func migrate() {
     let defaults = UserDefaults.standard

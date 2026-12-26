@@ -1,13 +1,13 @@
-name: BiBiAgent
+name: BiiBiiAgent
 options:
-  bundleIdPrefix: com.bibiagent
+  bundleIdPrefix: com.biibiagent
   developmentLanguage: en
   deploymentTarget:
     iOS: "15.0"
   createIntermediateGroups: true
 
 targets:
-  BiBiAgent:
+  BiiBiiAgent:
     type: application
     platform: iOS
     sources:
@@ -16,8 +16,8 @@ targets:
           - Info.plist
     settings:
       base:
-        PRODUCT_NAME: BiBiAgent
-        PRODUCT_BUNDLE_IDENTIFIER: com.bibiagent.app
+        PRODUCT_NAME: BiiBiiAgent
+        PRODUCT_BUNDLE_IDENTIFIER: com.biibiagent.app
         INFOPLIST_FILE: Sources/Info.plist
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -39,10 +39,10 @@ targets:
           SWIFT_OPTIMIZATION_LEVEL: "-Osize"
 
 schemes:
-  BiBiAgent:
+  BiiBiiAgent:
     build:
       targets:
-        BiBiAgent: all
+        BiiBiiAgent: all
     run:
       config: Debug
     archive:

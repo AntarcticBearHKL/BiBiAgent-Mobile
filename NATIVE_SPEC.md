@@ -1,4 +1,4 @@
-# BiBiAgent Native App Specification
+# BiiBiiAgent Native App Specification
 
 This document is the single source of truth for the iOS and Android native
 rewrite. The app must not contain a WebView, HTML, CSS, JavaScript, or any web
@@ -11,7 +11,7 @@ behaviour with native UI toolkits.
 - Android: Java + Android Views + Media3/ExoPlayer only. No `WebView`, no
   `assets/web`, no JavaScript bridge.
 - Data comes from the existing native Bilibili clients:
-  - iOS: `BiBiAgentBiliClient`
+  - iOS: `BiiBiiAgentBiliClient`
   - Android: `BiliApi` / `BiliExtras`
 - Cookies and session stay in the native cookie stores.
 - Playback is native on both platforms. No website or local HTTP server is in

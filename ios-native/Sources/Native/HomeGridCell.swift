@@ -341,7 +341,7 @@ final class HomeGridCell: UITableViewCell {
     super.layoutSubviews()
     let elapsed = CACurrentMediaTime() - start
     if elapsed > 0.004 {
-      BiBiAgentTrace.mark("feed", "grid layout \(Int(elapsed * 1000))ms")
+      BiiBiiAgentTrace.mark("feed", "grid layout \(Int(elapsed * 1000))ms")
     }
   }
 

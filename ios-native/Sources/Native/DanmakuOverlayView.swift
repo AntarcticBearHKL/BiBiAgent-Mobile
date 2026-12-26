@@ -84,7 +84,7 @@ final class DanmakuOverlayView: UIView {
       items.removeAll()
       resetPlayback(clearLabels: true)
       onStatusRecover?()
-      BiBiAgentTrace.mark("danmaku", "load cleared (cid 0)")
+      BiiBiiAgentTrace.mark("danmaku", "load cleared (cid 0)")
       return
     }
     if cid == self.cid, loadedCid == cid { return }
@@ -123,7 +123,7 @@ final class DanmakuOverlayView: UIView {
       resetPlayback(clearLabels: true)
     }
     onStatusRecover?()
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "danmaku", "load cid=\(cid) changed=\(changed) token=\(token)")
     onTrace?("开始加载弹幕 CID=\(cid)")
     loadWatchdog?.cancel()
@@ -161,7 +161,7 @@ final class DanmakuOverlayView: UIView {
         let cleaned = values.filter {
           $0.time.isFinite && $0.time >= 0 && !$0.text.isEmpty
         }
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "danmaku", "ok cid=\(cid) raw=\(values.count) clean=\(cleaned.count) attempt=\(attempt)")
         self.onTrace?("服务器返回原始弹幕 \(values.count) 条")
         // An empty document can be a transient CDN stub. Check once more before
@@ -204,7 +204,7 @@ final class DanmakuOverlayView: UIView {
           self.errorShowing = false
           self.onStatusRecover?()
         }
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "danmaku", "ready cid=\(cid) items=\(self.items.count)")
         self.onTrace?("弹幕加载完成，共 \(self.items.count) 条")
         if self.enabled, !self.items.isEmpty {
@@ -216,7 +216,7 @@ final class DanmakuOverlayView: UIView {
         }
       case .failure(let error):
         self.failureCount += 1
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "danmaku", "fail cid=\(cid) attempt=\(attempt) tries=\(self.failureCount) \(error.localizedDescription)")
         self.onTrace?("请求失败：\(error.localizedDescription)")
         let elapsed = CACurrentMediaTime() - self.loadStartedAt
@@ -292,7 +292,7 @@ final class DanmakuOverlayView: UIView {
   func setPlaybackActive(_ active: Bool, at seconds: Double) {
     guard active != playbackActive else { return }
     let target = seconds.isFinite ? max(0, seconds) : 0
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "danmaku", "playback active=\(active) at=\(String(format: "%.2f", target))")
     if active {
       playbackActive = true
@@ -456,7 +456,7 @@ final class DanmakuOverlayView: UIView {
     addSubview(label)
     if !loggedSpawn {
       loggedSpawn = true
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "danmaku", "spawn first cid=\(cid) at=\(String(format: "%.1f", item.time))")
       onTrace?("首条弹幕已显示（视频 \(String(format: "%.1f", item.time)) 秒）")
     }

@@ -27,7 +27,7 @@ LICENSE = FONT_DIR / "OFL.txt"
 
 def main() -> None:
     parts = [
-        "/* Chill Round Gothic, from the BiBiAgent desktop client.",
+        "/* Chill Round Gothic, from the BiiBiiAgent desktop client.",
         "   Subset to GB2312 + the characters used by the app and docs.",
         "   SIL Open Font License 1.1; the full license follows at the end. */",
     ]

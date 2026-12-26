@@ -4,9 +4,9 @@ import Foundation
 /// and the player top bar. Pages render this cache immediately, then refresh
 /// from the relation endpoint and publish the result to every other page.
 enum FollowStateStore {
-  static let changed = Notification.Name("bibiagent.followState.changed")
+  static let changed = Notification.Name("biibiagent.followState.changed")
 
-  private static let storageKey = "bibiagent.followState.v1"
+  private static let storageKey = "biibiagent.followState.v1"
   private static let lock = NSLock()
   private static var states: [String: Bool] = load()
   /// Bumped by a local follow/unfollow, so an older network response cannot

@@ -19,14 +19,14 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.BiBiAgent">
+        android:theme="@style/Theme.BiiBiiAgent">
 
         <activity
             android:name=".MainActivity"
             android:alwaysRetainTaskState="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="true"
-            android:theme="@style/Theme.BiBiAgent.Home"
+            android:theme="@style/Theme.BiiBiiAgent.Home"
             android:resizeableActivity="true"
             android:screenOrientation="portrait"
             android:supportsPictureInPicture="true"
@@ -53,7 +53,7 @@
             android:exported="false"
             android:label="模型提供商"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.BiBiAgent"
+            android:theme="@style/Theme.BiiBiiAgent"
             android:windowSoftInputMode="adjustResize" />
     </application>
 

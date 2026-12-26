@@ -557,13 +557,13 @@ private final class OwnerCardView: UIView {
 
   private func metaText(_ owner: VideoOwner) -> String {
     if owner.mid > 0, owner.follower > 0 {
-      return "UID \(owner.mid) · \(bibiagentCount(owner.follower)) 粉丝"
+      return "UID \(owner.mid) · \(biibiagentCount(owner.follower)) 粉丝"
     }
     if owner.mid > 0 {
       return "UID \(owner.mid)"
     }
     if owner.follower > 0 {
-      return "\(bibiagentCount(owner.follower)) 粉丝"
+      return "\(biibiagentCount(owner.follower)) 粉丝"
     }
     return ""
   }

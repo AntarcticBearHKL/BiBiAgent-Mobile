@@ -46,7 +46,7 @@ final class LiveChatSocket {
     request.setValue("https://live.bilibili.com", forHTTPHeaderField: "Origin")
     request.setValue("https://live.bilibili.com/\(roomId)", forHTTPHeaderField: "Referer")
     guard let session = session else { return }
-    NSLog("[BiBiAgent] live chat open %@", url.absoluteString)
+    NSLog("[BiiBiiAgent] live chat open %@", url.absoluteString)
     let task = session.webSocketTask(with: request)
     self.task = task
     task.resume()
@@ -151,7 +151,7 @@ final class LiveChatSocket {
           if let inflated = inflate(body) {
             parsePackets(inflated)
           } else {
-            NSLog("[BiBiAgent] live chat inflate failed")
+            NSLog("[BiiBiiAgent] live chat inflate failed")
           }
         } else if version == 0 || version == 1 {
           handleJSON(body)
@@ -198,7 +198,7 @@ final class LiveChatSocket {
     }
     if user.isEmpty { user = "观众" }
     let name = user
-    NSLog("[BiBiAgent] live dm %@: %@", name, text)
+    NSLog("[BiiBiiAgent] live dm %@: %@", name, text)
     DispatchQueue.main.async { [weak self] in
       guard let self = self, !self.closed else { return }
       self.onMessage?(name, text)

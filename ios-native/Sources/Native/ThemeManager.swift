@@ -24,8 +24,8 @@ enum AppTheme: String, CaseIterable {
 
 final class ThemeManager {
   static let shared = ThemeManager()
-  private let themeKey = "bibiagent_native_theme"
-  private let qualityKey = "bibiagent_native_quality"
+  private let themeKey = "biibiagent_native_theme"
+  private let qualityKey = "biibiagent_native_quality"
 
   var theme: AppTheme {
     get { AppTheme(rawValue: UserDefaults.standard.string(forKey: themeKey) ?? "") ?? .system }

@@ -162,8 +162,8 @@ final class VideoEngine: NSObject {
   }
 
   deinit {
-    BiBiAgentMediaProxy.shared.release(token: proxyVideoToken)
-    BiBiAgentMediaProxy.shared.release(token: proxyAudioToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyVideoToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyAudioToken)
     if let observer = timeObserver {
       player.removeTimeObserver(observer)
     }
@@ -266,8 +266,8 @@ final class VideoEngine: NSObject {
     self.startWithoutAudioGate = false
     audioGateTimeout?.cancel()
     audioGateTimeout = nil
-    BiBiAgentMediaProxy.shared.release(token: proxyVideoToken)
-    BiBiAgentMediaProxy.shared.release(token: proxyAudioToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyVideoToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyAudioToken)
     proxyVideoToken = nil
     proxyAudioToken = nil
     // A reload must never leave the previous track's audio running while the
@@ -306,13 +306,13 @@ final class VideoEngine: NSObject {
       // the video: AVPlayer then starts from the first audio fragment instead
       // of requesting and parsing the whole m4a before it reports ready.
       let hls = useHLS
-      if let local = BiBiAgentMediaProxy.shared.localURL(
+      if let local = BiiBiiAgentMediaProxy.shared.localURL(
         for: [mediaURL.absoluteString] + backups,
         headers: headers,
         contentType: contentType,
         preload: prefetchAudio ? false : isPreload,
         hls: hls) {
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
           "\(traceName) proxy asset hls=\(hls) host=\(mediaURL.host ?? "?")")
         return AVURLAsset(url: local, options: [
@@ -324,10 +324,10 @@ final class VideoEngine: NSObject {
     }
     if useResourceLoader, !isManifest,
        mediaURL.scheme == "http" || mediaURL.scheme == "https" {
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "media", "\(traceName) loader asset host=\(mediaURL.host ?? "?")")
       let loader = isPreload
-        ? BiBiAgentMediaLoader.shared : BiBiAgentMediaLoader.priority
+        ? BiiBiiAgentMediaLoader.shared : BiiBiiAgentMediaLoader.priority
       return loader.asset(
         for: mediaURL, headers: headers, contentType: contentType,
         priority: isPreload ? 1 : 0)
@@ -363,7 +363,7 @@ final class VideoEngine: NSObject {
       chain.append(value)
     }
     audioBackupURLs = chain
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "media", "\(traceName) audio install host=\(mediaURL.host ?? "?")")
     setupAudioItem(url: url)
   }
@@ -373,9 +373,9 @@ final class VideoEngine: NSObject {
   /// a second player carries the audio; both are kept on one timeline.
   private func setupAudioItem(url: String) {
     guard let mediaURL = URL(string: url), !url.isEmpty else { return }
-    let audioStarted = BiBiAgentTrace.now
+    let audioStarted = BiiBiiAgentTrace.now
     audioStatusObservation?.invalidate()
-    BiBiAgentMediaProxy.shared.release(token: proxyAudioToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyAudioToken)
     proxyAudioToken = nil
     let asset = mediaAsset(
       for: mediaURL, contentType: "audio/mp4", backups: audioBackupURLs,
@@ -407,9 +407,9 @@ final class VideoEngine: NSObject {
       if observed.status == .readyToPlay {
         DispatchQueue.main.async {
           guard self.audioPlayer?.currentItem === observed else { return }
-          BiBiAgentTrace.mark(
+          BiiBiiAgentTrace.mark(
             "media",
-            "\(self.traceName) audio ready \(BiBiAgentTrace.since(audioStarted))")
+            "\(self.traceName) audio ready \(BiiBiiAgentTrace.since(audioStarted))")
           let target = self.player.currentTime()
           if target.seconds.isFinite, target.seconds > 0.05 {
             observed.seek(
@@ -430,18 +430,18 @@ final class VideoEngine: NSObject {
           guard self.audioPlayer?.currentItem === observed else { return }
           if self.canFallbackFromProxy(url) {
             self.useLocalProxy = false
-            BiBiAgentTrace.mark(
+            BiiBiiAgentTrace.mark(
               "media", "\(self.traceName) audio proxy failed, retry direct")
             self.setupAudioItem(url: url)
             return
           }
           if !self.audioBackupURLs.isEmpty {
             let next = self.audioBackupURLs.removeFirst()
-            BiBiAgentTrace.mark(
+            BiiBiiAgentTrace.mark(
               "media", "\(self.traceName) audio retry host=\(URL(string: next)?.host ?? "?")")
             self.setupAudioItem(url: next)
           } else {
-            BiBiAgentTrace.mark(
+            BiiBiiAgentTrace.mark(
               "media",
               "\(self.traceName) audio failed: \(observed.error?.localizedDescription ?? "?")")
             self.wantsSeparateAudio = false
@@ -475,9 +475,9 @@ final class VideoEngine: NSObject {
     }
     if !loggedAudioStart {
       loggedAudioStart = true
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "media",
-        "\(traceName) audio start at=\(String(format: "%.2f", player.currentTime().seconds)) \(BiBiAgentTrace.since(installStartedAt))")
+        "\(traceName) audio start at=\(String(format: "%.2f", player.currentTime().seconds)) \(BiiBiiAgentTrace.since(installStartedAt))")
     }
   }
 
@@ -496,7 +496,7 @@ final class VideoEngine: NSObject {
     audioGateTimeout?.cancel()
     let work = DispatchWorkItem { [weak self] in
       guard let self = self, self.pendingPlayForAudio else { return }
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "media", "\(self.traceName) audio gate timeout; start video")
       self.startPlaybackNow()
     }
@@ -556,15 +556,15 @@ final class VideoEngine: NSObject {
     publish(.buffering)
     videoReady = false
     audioPlayer?.pause()
-    installStartedAt = BiBiAgentTrace.now
+    installStartedAt = BiiBiiAgentTrace.now
     loggedPlaying = false
     loggedBufferStart = false
     loggedAudioStart = false
     lastBufferEmpty = nil
     lastKeepUp = nil
-    BiBiAgentTrace.mark("media", "\(traceName) install host=\(mediaURL.host ?? "?") startAt=\(String(format: "%.1f", startAt))")
+    BiiBiiAgentTrace.mark("media", "\(traceName) install host=\(mediaURL.host ?? "?") startAt=\(String(format: "%.1f", startAt))")
     currentVideoURL = url
-    BiBiAgentMediaProxy.shared.release(token: proxyVideoToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyVideoToken)
     proxyVideoToken = nil
     let asset = mediaAsset(
       for: mediaURL, contentType: "video/mp4", backups: backupURLs)
@@ -572,7 +572,7 @@ final class VideoEngine: NSObject {
       proxyVideoToken = asset.url.deletingPathExtension().lastPathComponent
     }
     let item = AVPlayerItem(asset: asset)
-    usingLoader = asset.url.scheme == "bibiagentmedia"
+    usingLoader = asset.url.scheme == "biibiagentmedia"
     item.preferredForwardBufferDuration = 1
     // No total-time watchdog: the loader reports real HTTP/session errors, and
     // a healthy transfer must never be killed just because AVPlayer needs a
@@ -581,7 +581,7 @@ final class VideoEngine: NSObject {
     // busy UI cannot delay the measurements, and never calls a blocking
     // AVAsset property. The heartbeat reports how long the main queue was
     // unavailable while the player was loading.
-    let pollQueue = DispatchQueue(label: "bibiagent.media.startup.poll")
+    let pollQueue = DispatchQueue(label: "biibiagent.media.startup.poll")
     let poll = DispatchSource.makeTimerSource(queue: pollQueue)
     var lastStatus = -1
     var polls = 0
@@ -601,15 +601,15 @@ final class VideoEngine: NSObject {
         let duration = seconds.isFinite
           ? String(format: "%.1f", seconds) : "nan"
         let log = item.accessLog()?.events.last
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
-          "\(self.traceName) poll t=\(BiBiAgentTrace.since(self.installStartedAt)) " +
+          "\(self.traceName) poll t=\(BiiBiiAgentTrace.since(self.installStartedAt)) " +
           "status=\(status) dur=\(duration) bytes=\(log?.numberOfBytesTransferred ?? 0)")
       }
       if status == 1 || polls >= 20 { poll.cancel() }
     }
     poll.resume()
-    let heartbeatQueue = DispatchQueue(label: "bibiagent.media.startup.heartbeat")
+    let heartbeatQueue = DispatchQueue(label: "biibiagent.media.startup.heartbeat")
     let heartbeat = DispatchSource.makeTimerSource(queue: heartbeatQueue)
     heartbeat.schedule(deadline: .now() + 0.2, repeating: 0.2,
                        leeway: .milliseconds(50))
@@ -618,7 +618,7 @@ final class VideoEngine: NSObject {
       DispatchQueue.main.async {
         let lag = CACurrentMediaTime() - sent
         if lag > 0.2 {
-          BiBiAgentTrace.mark("media", "main stall \(Int(lag * 1000))ms")
+          BiiBiiAgentTrace.mark("media", "main stall \(Int(lag * 1000))ms")
         }
       }
     }
@@ -633,7 +633,7 @@ final class VideoEngine: NSObject {
       let audio = self.audioItem.map {
         "\($0.status.rawValue)/\($0.error?.localizedDescription ?? "-")"
       } ?? "none"
-      BiBiAgentTrace.mark(
+      BiiBiiAgentTrace.mark(
         "media",
         "\(self.traceName) diag item=\(item.status.rawValue) err=\(error) tcs=\(self.player.timeControlStatus.rawValue) wait=\(self.player.reasonForWaitingToPlay?.rawValue ?? "-") audio=\(audio)")
     }
@@ -642,11 +642,11 @@ final class VideoEngine: NSObject {
       guard let self = self else { return }
       if observed.status == .readyToPlay {
         guard self.player.currentItem === observed else { return }
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
-          "\(self.traceName) ready duration=\(String(format: "%.1f", observed.duration.seconds)) \(BiBiAgentTrace.since(self.installStartedAt))")
+          "\(self.traceName) ready duration=\(String(format: "%.1f", observed.duration.seconds)) \(BiiBiiAgentTrace.since(self.installStartedAt))")
         if let event = observed.accessLog()?.events.last {
-          BiBiAgentTrace.mark(
+          BiiBiiAgentTrace.mark(
             "media",
             "\(self.traceName) accessLog bytes=\(event.numberOfBytesTransferred) bitrate=\(Int(event.observedBitrate)) server=\(event.serverAddress ?? "-")")
         }
@@ -696,11 +696,11 @@ final class VideoEngine: NSObject {
         let error = observed.error.map {
           "\(($0 as NSError).domain)/\(($0 as NSError).code) \($0.localizedDescription)"
         } ?? "?"
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
-          "\(self.traceName) failed \(BiBiAgentTrace.since(self.installStartedAt)) \(error)")
+          "\(self.traceName) failed \(BiiBiiAgentTrace.since(self.installStartedAt)) \(error)")
         if let event = observed.errorLog()?.events.last {
-          BiBiAgentTrace.mark(
+          BiiBiiAgentTrace.mark(
             "media",
             "\(self.traceName) errorLog \(event.errorStatusCode) \(event.errorDomain) \(event.errorComment ?? "-")")
         }
@@ -719,21 +719,21 @@ final class VideoEngine: NSObject {
           }
           if self.usingLoader {
             self.useResourceLoader = false
-            BiBiAgentTrace.mark(
+            BiiBiiAgentTrace.mark(
               "media", "\(self.traceName) loader failed, retry direct")
             self.install(url: url)
             return
           }
           if self.canFallbackFromProxy(url) {
             self.useLocalProxy = false
-            BiBiAgentTrace.mark(
+            BiiBiiAgentTrace.mark(
               "media", "\(self.traceName) proxy failed, retry direct")
             self.install(url: url)
             return
           }
           if !self.backupURLs.isEmpty {
             let next = self.backupURLs.removeFirst()
-            BiBiAgentTrace.mark("media", "\(self.traceName) retry backup host=\(URL(string: next)?.host ?? "?")")
+            BiiBiiAgentTrace.mark("media", "\(self.traceName) retry backup host=\(URL(string: next)?.host ?? "?")")
             self.install(url: next)
           } else {
             self.isPreparingStart = false
@@ -751,9 +751,9 @@ final class VideoEngine: NSObject {
         let empty = observed.isPlaybackBufferEmpty
         guard empty != self.lastBufferEmpty else { return }
         self.lastBufferEmpty = empty
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
-          "\(self.traceName) bufferEmpty=\(empty) \(BiBiAgentTrace.since(self.installStartedAt))")
+          "\(self.traceName) bufferEmpty=\(empty) \(BiiBiiAgentTrace.since(self.installStartedAt))")
       }
     }
     keepUpObservation = item.observe(\.isPlaybackLikelyToKeepUp, options: [.new]) {
@@ -764,9 +764,9 @@ final class VideoEngine: NSObject {
         let keepUp = observed.isPlaybackLikelyToKeepUp
         guard keepUp != self.lastKeepUp else { return }
         self.lastKeepUp = keepUp
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
-          "\(self.traceName) keepUp=\(keepUp) \(BiBiAgentTrace.since(self.installStartedAt))")
+          "\(self.traceName) keepUp=\(keepUp) \(BiiBiiAgentTrace.since(self.installStartedAt))")
       }
     }
     endObserver = NotificationCenter.default.addObserver(
@@ -820,9 +820,9 @@ final class VideoEngine: NSObject {
            player.currentItem?.status == .readyToPlay,
            !self.loggedPlaying {
           self.loggedPlaying = true
-          BiBiAgentTrace.mark(
+          BiiBiiAgentTrace.mark(
             "media",
-            "\(self.traceName) playbackStarted \(BiBiAgentTrace.since(self.installStartedAt))")
+            "\(self.traceName) playbackStarted \(BiiBiiAgentTrace.since(self.installStartedAt))")
         }
         self.onPlaying?(player.timeControlStatus == .playing)
         self.refreshLoadPhase()
@@ -869,7 +869,7 @@ final class VideoEngine: NSObject {
     onLoadStatus?(VideoLoadStatus(phase: phase, bytesPerSecond: speed))
     publishInfo()
     if !isPreload {
-      BiBiAgentMediaProxy.shared.setCurrentBuffering(
+      BiiBiiAgentMediaProxy.shared.setCurrentBuffering(
         phase == .buffering || phase == .connecting || phase == .preparing)
     }
   }
@@ -879,7 +879,7 @@ final class VideoEngine: NSObject {
     guard !url.isEmpty else { return 0 }
     let loader = (traceName == "preview" || traceName == "upgrade"
       || traceName == "immersive-preload")
-      ? BiBiAgentMediaLoader.shared : BiBiAgentMediaLoader.priority
+      ? BiiBiiAgentMediaLoader.shared : BiiBiiAgentMediaLoader.priority
     return loader.speed(for: url) ?? 0
   }
 
@@ -888,7 +888,7 @@ final class VideoEngine: NSObject {
     guard !url.isEmpty else { return 0 }
     let loader = (traceName == "preview" || traceName == "upgrade"
       || traceName == "immersive-preload")
-      ? BiBiAgentMediaLoader.shared : BiBiAgentMediaLoader.priority
+      ? BiiBiiAgentMediaLoader.shared : BiiBiiAgentMediaLoader.priority
     return loader.bytes(for: url)
   }
 
@@ -920,8 +920,8 @@ final class VideoEngine: NSObject {
     let active = loadPhase == .connecting || loadPhase == .buffering
       || loadPhase == .preparing
     let elapsed = installStartedAt > 0
-      ? BiBiAgentTrace.now - installStartedAt : 0
-    let metrics = BiBiAgentMediaProxy.shared.metrics(token: proxyVideoToken)
+      ? BiiBiiAgentTrace.now - installStartedAt : 0
+    let metrics = BiiBiiAgentMediaProxy.shared.metrics(token: proxyVideoToken)
     let speed = metrics?.bytesPerSecond
       ?? (smoothedSpeed > 0 ? smoothedSpeed : loaderSpeed())
     var parts: [String] = []
@@ -953,7 +953,7 @@ final class VideoEngine: NSObject {
     if let note = loadStageNote, !note.isEmpty { return note }
     if let item = player.currentItem {
       if item.status != .readyToPlay {
-        if let metrics = BiBiAgentMediaProxy.shared.metrics(token: proxyVideoToken),
+        if let metrics = BiiBiiAgentMediaProxy.shared.metrics(token: proxyVideoToken),
            metrics.phase == .probing {
           return "正在选择 CDN…"
         }
@@ -975,14 +975,14 @@ final class VideoEngine: NSObject {
   private func publishInfo() {
     guard loadPhase == .connecting || loadPhase == .buffering
             || loadPhase == .preparing else { return }
-    let metrics = BiBiAgentMediaProxy.shared.metrics(token: proxyVideoToken)
+    let metrics = BiiBiiAgentMediaProxy.shared.metrics(token: proxyVideoToken)
     let speed = metrics?.bytesPerSecond
       ?? (smoothedSpeed > 0 ? smoothedSpeed : loaderSpeed())
     let host = metrics?.host ?? URL(string: currentVideoURL)?.host
     let buffered = cacheSeconds()
     let title: String
     if loadPhase == .connecting {
-      let elapsed = BiBiAgentTrace.now - installStartedAt
+      let elapsed = BiiBiiAgentTrace.now - installStartedAt
       if speed > 1000 {
         title = "正在下载视频"
       } else if proxyVideoToken != nil, elapsed < 1.0 {
@@ -1006,7 +1006,7 @@ final class VideoEngine: NSObject {
       buffered: buffered,
       stage: currentLoadStage(),
       elapsed: installStartedAt > 0
-        ? BiBiAgentTrace.now - installStartedAt : 0))
+        ? BiiBiiAgentTrace.now - installStartedAt : 0))
   }
 
   private func resetSpeed() {
@@ -1043,7 +1043,7 @@ final class VideoEngine: NSObject {
        bufferedSeconds() >= 1.0 {
       if !loggedBufferStart {
         loggedBufferStart = true
-        BiBiAgentTrace.mark(
+        BiiBiiAgentTrace.mark(
           "media",
           "\(traceName) start at buffer=\(String(format: "%.2f", bufferedSeconds()))s")
       }
@@ -1226,8 +1226,8 @@ final class VideoEngine: NSObject {
     isPreparingStart = false
     onPreparedForPlayback = nil
     resetSpeed()
-    BiBiAgentMediaProxy.shared.release(token: proxyVideoToken)
-    BiBiAgentMediaProxy.shared.release(token: proxyAudioToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyVideoToken)
+    BiiBiiAgentMediaProxy.shared.release(token: proxyAudioToken)
     proxyVideoToken = nil
     proxyAudioToken = nil
     publish(.idle)
@@ -1237,8 +1237,8 @@ final class VideoEngine: NSObject {
   /// once the user swipes to it.
   func promoteToCurrent() {
     isPreload = false
-    BiBiAgentMediaProxy.shared.promote(token: proxyVideoToken)
-    BiBiAgentMediaProxy.shared.promote(token: proxyAudioToken)
+    BiiBiiAgentMediaProxy.shared.promote(token: proxyVideoToken)
+    BiiBiiAgentMediaProxy.shared.promote(token: proxyAudioToken)
   }
 
   fileprivate func pipWillRestore() {

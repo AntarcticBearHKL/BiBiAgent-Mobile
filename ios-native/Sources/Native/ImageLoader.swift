@@ -7,12 +7,12 @@ final class ImageLoader {
   private let cache = NSCache<NSString, UIImage>()
   private let session: URLSession
   private let diskDirectory: URL?
-  private let diskQueue = DispatchQueue(label: "bibiagent.image.disk", qos: .utility)
+  private let diskQueue = DispatchQueue(label: "biibiagent.image.disk", qos: .utility)
 
   private init() {
     let base = FileManager.default.urls(for: .cachesDirectory,
                                         in: .userDomainMask).first
-    let directory = base?.appendingPathComponent("BiBiAgentImageCache",
+    let directory = base?.appendingPathComponent("BiiBiiAgentImageCache",
                                                   isDirectory: true)
     if let directory = directory {
       try? FileManager.default.createDirectory(at: directory,

@@ -2655,7 +2655,7 @@ testContextKey: null,
   }
 
   function compactTestText(text) {
-    return String(text == null ? '' : text).replace(/ \u00b7 (?:(?:BiBiAgent|PRISM DIVE|YAH) )?(?:\u5185\u7f6e)?\u76f4\u8fde\u8fd0\u884c\u65f6/g, '');
+    return String(text == null ? '' : text).replace(/ \u00b7 (?:(?:BiiBiiAgent|PRISM DIVE|YAH) )?(?:\u5185\u7f6e)?\u76f4\u8fde\u8fd0\u884c\u65f6/g, '');
   }
 
   function debugStepsHtml() {
@@ -3380,7 +3380,7 @@ testContextKey: null,
       const r = await fetch('/api/health', { headers: { Accept: 'application/json' } });
       if (!r.ok) return false;
       const j = await r.json();
-      return !!(j && j.ok && (j.runtime === 'bibiagent-provider' || j.runtime === 'opencode-ai'));
+      return !!(j && j.ok && (j.runtime === 'biibiagent-provider' || j.runtime === 'opencode-ai'));
     } catch (e) { return false; }
   }
   render();

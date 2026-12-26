@@ -328,7 +328,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
           return
         }
         ThemeManager.shared.quality = entry.1
-        UserDefaults.standard.set(entry.0, forKey: "bibiagent.defaultQuality")
+        UserDefaults.standard.set(entry.0, forKey: "biibiagent.defaultQuality")
         self?.rebuildSections()
       },
     ])

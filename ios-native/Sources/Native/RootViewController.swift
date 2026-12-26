@@ -687,7 +687,7 @@ final class RootViewController: UIViewController, UIGestureRecognizerDelegate {
       returnToLoginGate()
       return
     }
-    BiBiAgentTrace.mark(
+    BiiBiiAgentTrace.mark(
       "open", "player bvid=\(item.bvid) cid=\(item.cid) room=\(item.roomId) start=\(String(format: "%.1f", startAt)) existing=\(player != nil) preview=\(preview != nil)")
     // The player owns its edge gestures. While it is open (or opening) the
     // home search pan must not compete with close/seek swipes.
@@ -1426,8 +1426,8 @@ final class RootViewController: UIViewController, UIGestureRecognizerDelegate {
       guard let self = self else { return }
       var dict = json
       if let stat = json["stat"] as? [String: Any] {
-        dict["play"] = bibiagentInt64(stat["view"])
-        dict["playText"] = bibiagentCount(bibiagentInt64(stat["view"]))
+        dict["play"] = biibiagentInt64(stat["view"])
+        dict["playText"] = biibiagentCount(biibiagentInt64(stat["view"]))
       }
       if let pages = json["pages"] as? [[String: Any]],
          target.part > 1, target.part <= pages.count {
@@ -1856,7 +1856,7 @@ extension RootViewController {
 
   private func welcomeTutorialStep() -> TutorialStep {
     return TutorialStep(
-      title: "欢迎使用 BiBiAgent",
+      title: "欢迎使用 BiiBiiAgent",
       message: "用一分钟认识主要手势。以后随时可以在 设置 → 教学 里重新播放。",
       gesture: .tap,
       target: { nil })

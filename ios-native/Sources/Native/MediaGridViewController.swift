@@ -425,7 +425,7 @@ private final class LiveGridCell: UICollectionViewCell {
     title.text = item.title
     let area = item.area
     meta.text = area.isEmpty ? item.owner : "\(item.owner) · \(area)"
-    let watching = item.online > 0 ? "\(bibiagentCount(item.online)) 在看" : "直播中"
+    let watching = item.online > 0 ? "\(biibiagentCount(item.online)) 在看" : "直播中"
     viewers.text = "  \(watching)  "
     ImageLoader.shared.load(item.pic, into: cover)
   }

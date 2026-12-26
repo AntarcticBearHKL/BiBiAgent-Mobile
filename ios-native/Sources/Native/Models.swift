@@ -19,11 +19,11 @@ struct VideoOwner: Equatable {
   }
 
   init(json: [String: Any]) {
-    mid = bibiagentInt64(json["mid"])
-    name = bibiagentString(json["name"])
-    face = bibiagentHTTPS(bibiagentString(json["face"]))
-    role = bibiagentString(json["role"])
-    follower = bibiagentInt64(json["follower"])
+    mid = biibiagentInt64(json["mid"])
+    name = biibiagentString(json["name"])
+    face = biibiagentHTTPS(biibiagentString(json["face"]))
+    role = biibiagentString(json["role"])
+    follower = biibiagentInt64(json["follower"])
   }
 }
 
@@ -64,44 +64,44 @@ struct VideoItem: Equatable {
   init() {}
 
   init(json: [String: Any]) {
-    bvid = bibiagentString(json["bvid"])
-    aid = bibiagentInt64(json["aid"])
-    cid = bibiagentInt64(json["cid"])
-    mid = bibiagentInt64(json["mid"])
-    title = bibiagentString(json["title"])
-    pic = bibiagentHTTPS(bibiagentString(json["pic"]))
-    owner = bibiagentString(json["owner"])
-    ownerFace = bibiagentHTTPS(bibiagentString(json["ownerFace"]))
+    bvid = biibiagentString(json["bvid"])
+    aid = biibiagentInt64(json["aid"])
+    cid = biibiagentInt64(json["cid"])
+    mid = biibiagentInt64(json["mid"])
+    title = biibiagentString(json["title"])
+    pic = biibiagentHTTPS(biibiagentString(json["pic"]))
+    owner = biibiagentString(json["owner"])
+    ownerFace = biibiagentHTTPS(biibiagentString(json["ownerFace"]))
     if let list = json["owners"] as? [[String: Any]] {
       owners = list.map { VideoOwner(json: $0) }.filter { $0.mid > 0 }
     }
-    duration = bibiagentString(json["duration"])
-    durationSec = bibiagentInt(json["durationSec"])
-    play = bibiagentInt64(json["play"])
-    like = bibiagentInt64(json["like"])
+    duration = biibiagentString(json["duration"])
+    durationSec = biibiagentInt(json["durationSec"])
+    play = biibiagentInt64(json["play"])
+    like = biibiagentInt64(json["like"])
     if let stat = json["stat"] as? [String: Any] {
-      if like == 0 { like = bibiagentInt64(stat["like"]) }
-      coin = bibiagentInt64(stat["coin"])
-      favorite = bibiagentInt64(stat["favorite"])
+      if like == 0 { like = biibiagentInt64(stat["like"]) }
+      coin = biibiagentInt64(stat["coin"])
+      favorite = biibiagentInt64(stat["favorite"])
     }
-    if coin == 0 { coin = bibiagentInt64(json["coin"]) }
-    if favorite == 0 { favorite = bibiagentInt64(json["favorite"]) }
-    playText = bibiagentString(json["playText"])
-    pubdate = bibiagentInt64(json["pubdate"])
-    desc = bibiagentString(json["desc"])
-    kind = bibiagentString(json["kind"]).isEmpty ? "video" : bibiagentString(json["kind"])
-    seasonId = bibiagentInt64(json["seasonId"])
-    roomId = bibiagentInt64(json["roomId"])
-    epId = bibiagentInt64(json["epId"])
-    user = bibiagentString(json["user"])
-    avatar = bibiagentHTTPS(bibiagentString(json["avatar"]))
-    text = bibiagentString(json["text"])
-    time = bibiagentInt64(json["time"])
-    meta = bibiagentString(json["meta"])
-    badge = bibiagentString(json["badge"])
-    progress = bibiagentInt64(json["progress"])
-    online = bibiagentInt64(json["online"])
-    area = bibiagentString(json["area"])
+    if coin == 0 { coin = biibiagentInt64(json["coin"]) }
+    if favorite == 0 { favorite = biibiagentInt64(json["favorite"]) }
+    playText = biibiagentString(json["playText"])
+    pubdate = biibiagentInt64(json["pubdate"])
+    desc = biibiagentString(json["desc"])
+    kind = biibiagentString(json["kind"]).isEmpty ? "video" : biibiagentString(json["kind"])
+    seasonId = biibiagentInt64(json["seasonId"])
+    roomId = biibiagentInt64(json["roomId"])
+    epId = biibiagentInt64(json["epId"])
+    user = biibiagentString(json["user"])
+    avatar = biibiagentHTTPS(biibiagentString(json["avatar"]))
+    text = biibiagentString(json["text"])
+    time = biibiagentInt64(json["time"])
+    meta = biibiagentString(json["meta"])
+    badge = biibiagentString(json["badge"])
+    progress = biibiagentInt64(json["progress"])
+    online = biibiagentInt64(json["online"])
+    area = biibiagentString(json["area"])
     if let value = json["unread"] as? Bool {
       unread = value
     } else if let value = json["unread"] as? NSNumber {
@@ -151,38 +151,38 @@ struct DynamicItem {
   init() {}
 
   init(json: [String: Any]) {
-    id = bibiagentString(json["id"])
-    commentId = bibiagentString(json["commentId"])
+    id = biibiagentString(json["id"])
+    commentId = biibiagentString(json["commentId"])
     if commentId.isEmpty { commentId = id }
-    let typeValue = bibiagentInt(json["commentType"])
+    let typeValue = biibiagentInt(json["commentType"])
     commentType = typeValue > 0 ? typeValue : 17
-    kind = bibiagentString(json["kind"])
-    author = bibiagentString(json["author"])
-    avatar = bibiagentHTTPS(bibiagentString(json["avatar"]))
-    mid = bibiagentInt64(json["mid"])
-    time = bibiagentInt64(json["time"])
-    text = bibiagentString(json["text"])
-    likes = bibiagentInt(json["likes"])
-    comments = bibiagentInt(json["comments"])
+    kind = biibiagentString(json["kind"])
+    author = biibiagentString(json["author"])
+    avatar = biibiagentHTTPS(biibiagentString(json["avatar"]))
+    mid = biibiagentInt64(json["mid"])
+    time = biibiagentInt64(json["time"])
+    text = biibiagentString(json["text"])
+    likes = biibiagentInt(json["likes"])
+    comments = biibiagentInt(json["comments"])
     if let rows = json["images"] as? [String] {
       images = rows.filter { !$0.isEmpty }
     } else if let rows = json["images"] as? [Any] {
-      images = rows.compactMap { bibiagentString($0) }.filter { !$0.isEmpty }
+      images = rows.compactMap { biibiagentString($0) }.filter { !$0.isEmpty }
     }
     if let payload = json["video"] as? [String: Any] {
       video = VideoItem(json: payload)
     }
     if let article = json["article"] as? [String: Any] {
-      articleId = bibiagentInt64(article["id"])
-      articleTitle = bibiagentString(article["title"])
-      articleCover = bibiagentHTTPS(bibiagentString(article["cover"]))
-      articleSummary = bibiagentString(article["summary"])
+      articleId = biibiagentInt64(article["id"])
+      articleTitle = biibiagentString(article["title"])
+      articleCover = biibiagentHTTPS(biibiagentString(article["cover"]))
+      articleSummary = biibiagentString(article["summary"])
     }
     if let link = json["link"] as? [String: Any] {
-      linkTitle = bibiagentString(link["title"])
-      linkCover = bibiagentHTTPS(bibiagentString(link["cover"]))
-      linkLabel = bibiagentString(link["label"])
-      linkURL = bibiagentString(link["url"])
+      linkTitle = biibiagentString(link["title"])
+      linkCover = biibiagentHTTPS(biibiagentString(link["cover"]))
+      linkLabel = biibiagentString(link["label"])
+      linkURL = biibiagentString(link["url"])
     }
     if let payload = json["shared"] as? [String: Any] {
       shared = DynamicShared(json: payload)
@@ -209,30 +209,30 @@ struct DynamicShared {
   var linkURL = ""
 
   init(json: [String: Any]) {
-    kind = bibiagentString(json["kind"])
-    author = bibiagentString(json["author"])
-    avatar = bibiagentHTTPS(bibiagentString(json["avatar"]))
-    mid = bibiagentInt64(json["mid"])
-    text = bibiagentString(json["text"])
+    kind = biibiagentString(json["kind"])
+    author = biibiagentString(json["author"])
+    avatar = biibiagentHTTPS(biibiagentString(json["avatar"]))
+    mid = biibiagentInt64(json["mid"])
+    text = biibiagentString(json["text"])
     if let rows = json["images"] as? [String] {
       images = rows.filter { !$0.isEmpty }
     } else if let rows = json["images"] as? [Any] {
-      images = rows.compactMap { bibiagentString($0) }.filter { !$0.isEmpty }
+      images = rows.compactMap { biibiagentString($0) }.filter { !$0.isEmpty }
     }
     if let payload = json["video"] as? [String: Any] {
       video = VideoItem(json: payload)
     }
     if let article = json["article"] as? [String: Any] {
-      articleId = bibiagentInt64(article["id"])
-      articleTitle = bibiagentString(article["title"])
-      articleCover = bibiagentHTTPS(bibiagentString(article["cover"]))
-      articleSummary = bibiagentString(article["summary"])
+      articleId = biibiagentInt64(article["id"])
+      articleTitle = biibiagentString(article["title"])
+      articleCover = biibiagentHTTPS(biibiagentString(article["cover"]))
+      articleSummary = biibiagentString(article["summary"])
     }
     if let link = json["link"] as? [String: Any] {
-      linkTitle = bibiagentString(link["title"])
-      linkCover = bibiagentHTTPS(bibiagentString(link["cover"]))
-      linkLabel = bibiagentString(link["label"])
-      linkURL = bibiagentString(link["url"])
+      linkTitle = biibiagentString(link["title"])
+      linkCover = biibiagentHTTPS(biibiagentString(link["cover"]))
+      linkLabel = biibiagentString(link["label"])
+      linkURL = biibiagentString(link["url"])
     }
     if author.isEmpty { author = "用户" }
   }
