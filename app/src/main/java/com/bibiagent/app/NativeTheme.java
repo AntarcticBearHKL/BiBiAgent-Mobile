@@ -450,6 +450,24 @@ final class NativeTheme {
         return drawable;
     }
 
+    /** Opaque owner-colored glass fallback base for the UP page hero. */
+    static GradientDrawable ownerGlassBase(Context context, long followers, float bottomRadiusPx) {
+        GradientDrawable drawable = new GradientDrawable(GradientDrawable.Orientation.TL_BR, ownerGradientColors(context, followers));
+        float radius = Math.max(0.0f, bottomRadiusPx);
+        drawable.setCornerRadii(new float[]{0.0f, 0.0f, 0.0f, 0.0f, radius, radius, radius, radius});
+        drawable.setStroke(Math.max(1, dp(context, 0.8f)), isDark(context) ? 0x2EFFFFFF : 0x66FFFFFF);
+        return drawable;
+    }
+
+    /** Translucent owner-tier gradient layered over the frosted feed blur. */
+    static GradientDrawable ownerGlassTint(Context context, long followers) {
+        int[] base = ownerGradientColors(context, followers);
+        int alpha = isDark(context) ? 0xA6 : 0x8C;
+        int top = (base[0] & 0x00FFFFFF) | (alpha << 24);
+        int bottom = (base[1] & 0x00FFFFFF) | (alpha << 24);
+        return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{top, bottom});
+    }
+
     static int blend(int from, int to, float amount) {
         float t = Math.max(0.0f, Math.min(1.0f, amount));
         int a = Math.round(Color.alpha(from) + ((Color.alpha(to) - Color.alpha(from)) * t));

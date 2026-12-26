@@ -896,6 +896,7 @@ final class OwnerDeckView extends FrameLayout implements FollowStore.Listener {
         private final TextView follow;
         private boolean following;
         private final View hero;
+        private final OwnerGlassBackdropView ambient;
         private final TextView meta;
         private final TextView name;
         FollowAction onFollow;
@@ -910,10 +911,23 @@ final class OwnerDeckView extends FrameLayout implements FollowStore.Listener {
             setClipChildren(false);
             setClickable(true);
             setCameraDistance(getResources().getDisplayMetrics().density * 900.0f);
+            setBackground(NativeTheme.ownerGlassBase(context, 0L, NativeTheme.dp(context, 18.0f)));
+            setClipToOutline(true);
+            this.ambient = new OwnerGlassBackdropView(context);
+            addView(this.ambient, new FrameLayout.LayoutParams(-1, -1));
+            FrostedBackdropView blur = new FrostedBackdropView(context);
+            blur.setClickable(false);
+            blur.setFocusable(false);
+            blur.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            blur.setBlurRadiusDp(48.0f);
+            blur.setFrameIntervalMs(60L);
+            blur.setGpuBlurEnabled(false);
+            blur.setFadeBottom(false);
+            blur.setTint(NativeTheme.isDark(context) ? 0x40000000 : 0x40FFFFFF);
+            blur.setSource(this.ambient);
+            addView(blur, new FrameLayout.LayoutParams(-1, -1));
             this.hero = new View(context);
-            GradientDrawable heroBackground = NativeTheme.ownerGradient(context, 0L, NativeTheme.dp(context, 18.0f));
-            heroBackground.setStroke(0, 0);
-            this.hero.setBackground(heroBackground);
+            this.hero.setBackground(NativeTheme.ownerGlassTint(context, 0L));
             addView(this.hero, new FrameLayout.LayoutParams(-1, -1));
             this.ring = OwnerDeckView.this.new RingView(context);
             FrameLayout.LayoutParams ringParams = new FrameLayout.LayoutParams(NativeTheme.dp(context, 60.0f), NativeTheme.dp(context, 60.0f));
@@ -1013,7 +1027,8 @@ final class OwnerDeckView extends FrameLayout implements FollowStore.Listener {
                 text.append(value.role);
             }
             this.meta.setText(text.toString());
-            this.hero.setBackground(NativeTheme.ownerGradient(getContext(), value.follower, NativeTheme.dp(getContext(), 18.0f)));
+            this.ambient.setFollowers(value.follower);
+            this.hero.setBackground(NativeTheme.ownerGlassTint(getContext(), value.follower));
             this.ring.setFollower(value.follower);
             if (value.face == null || value.face.isEmpty()) {
                 this.avatar.setImageResource(android.R.drawable.sym_def_app_icon);
@@ -1044,13 +1059,17 @@ final class OwnerDeckView extends FrameLayout implements FollowStore.Listener {
             textView.setAlpha(f);
             if (this.following) {
                 this.follow.setText("已关注");
-                this.follow.setTextColor(NativeTheme.navBlue(getContext()));
-                this.follow.setBackground(NativeTheme.rounded(NativeTheme.navBlue(getContext()) & 553648127, NativeTheme.dp(getContext(), 18.0f)));
+                this.follow.setTextColor(NativeTheme.foreground(getContext()));
+                GradientDrawable bg = NativeTheme.rounded(
+                    NativeTheme.isDark(getContext()) ? 0x33FFFFFF : 0x73FFFFFF, NativeTheme.dp(getContext(), 17.0f));
+                bg.setStroke(Math.max(1, NativeTheme.dp(getContext(), 0.8f)),
+                    NativeTheme.isDark(getContext()) ? 0x47FFFFFF : 0x8CFFFFFF);
+                this.follow.setBackground(bg);
             } else {
                 this.follow.setText("关注");
-                this.follow.setTextColor(NativeTheme.foreground(getContext()));
-                GradientDrawable bg = NativeTheme.rounded(NativeTheme.isDark(getContext()) ? 352321535 : 218103808, NativeTheme.dp(getContext(), 18.0f));
-                bg.setStroke(Math.max(1, NativeTheme.dp(getContext(), 0.5f)), NativeTheme.hairline(getContext()));
+                this.follow.setTextColor(0xFFFFFFFF);
+                GradientDrawable bg = NativeTheme.rounded(NativeTheme.TAB_PINK, NativeTheme.dp(getContext(), 17.0f));
+                bg.setStroke(Math.max(1, NativeTheme.dp(getContext(), 0.7f)), 0x40FFFFFF);
                 this.follow.setBackground(bg);
             }
         }

@@ -51,7 +51,10 @@ final class VideoListView extends FrameLayout {
     private ValueAnimator sortAnimator;
     private final ArgbEvaluator argbEvaluator = new ArgbEvaluator();
     private int shownSortIndex = -1;
-    private final ImageView spaceAvatar;
+    private ImageView spaceAvatar;
+    private OwnerGlassBackdropView spaceAmbient;
+    private FrostedBackdropView spaceBackdropBlur;
+    private View spaceGlassTint;
     private final TextView spaceFans;
     private final TextView spaceFollow;
     private final TextView spaceMessage;
@@ -123,95 +126,150 @@ final class VideoListView extends FrameLayout {
         if (mode == Mode.SPACE) {
             setClipChildren(false);
             this.spaceHeader = new FrameLayout(context);
-            this.spaceHeader.setBackground(NativeTheme.ownerSheetGradient(context, 0L, NativeTheme.dp(context, 18.0f)));
-            this.spaceHeader.setElevation(NativeTheme.dp(context, 6.0f));
-            // Full-width top sheet that runs behind the status bar.
+            this.spaceHeader.setBackground(NativeTheme.ownerGlassBase(context, 0L, NativeTheme.dp(context, 28.0f)));
+            this.spaceHeader.setClipToOutline(true);
+            this.spaceHeader.setElevation(NativeTheme.dp(context, 8.0f));
             FrameLayout.LayoutParams headerParams = new FrameLayout.LayoutParams(
-                -1, statusBar(context) + NativeTheme.dp(context, 168.0f));
+                -1, statusBar(context) + NativeTheme.dp(context, 158.0f));
             this.spaceHeader.setVisibility(8);
             addView(this.spaceHeader, headerParams);
-            // Keep the original profile row geometry inside the top area.
-            FrameLayout headerBody = new FrameLayout(context);
-            FrameLayout.LayoutParams headerBodyParams = new FrameLayout.LayoutParams(
-                -1, NativeTheme.dp(context, 108.0f));
-            headerBodyParams.leftMargin = NativeTheme.dp(context, 10.0f);
-            headerBodyParams.rightMargin = NativeTheme.dp(context, 10.0f);
-            headerBodyParams.topMargin = statusBar(context) + NativeTheme.dp(context, 8.0f);
+
+            this.spaceAmbient = new OwnerGlassBackdropView(context);
+            this.spaceHeader.addView(this.spaceAmbient, new FrameLayout.LayoutParams(-1, -1));
+
+            this.spaceBackdropBlur = new FrostedBackdropView(context);
+            this.spaceBackdropBlur.setClickable(false);
+            this.spaceBackdropBlur.setFocusable(false);
+            this.spaceBackdropBlur.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            this.spaceBackdropBlur.setBlurRadiusDp(48.0f);
+            this.spaceBackdropBlur.setFrameIntervalMs(33L);
+            this.spaceBackdropBlur.setGpuBlurEnabled(false);
+            this.spaceBackdropBlur.setFadeBottom(false);
+            this.spaceBackdropBlur.setTint(NativeTheme.isDark(context) ? 0x40000000 : 0x40FFFFFF);
+            this.spaceBackdropBlur.setSource(this.spaceAmbient);
+            this.spaceHeader.addView(this.spaceBackdropBlur, new FrameLayout.LayoutParams(-1, -1));
+
+            this.spaceGlassTint = new View(context);
+            this.spaceGlassTint.setClickable(false);
+            this.spaceGlassTint.setFocusable(false);
+            this.spaceGlassTint.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            this.spaceGlassTint.setBackground(NativeTheme.ownerGlassTint(context, 0L));
+            this.spaceHeader.addView(this.spaceGlassTint, new FrameLayout.LayoutParams(-1, -1));
+
+            LinearLayout headerBody = new LinearLayout(context);
+            headerBody.setOrientation(LinearLayout.VERTICAL);
+            FrameLayout.LayoutParams headerBodyParams = new FrameLayout.LayoutParams(-1, -2);
+            headerBodyParams.leftMargin = NativeTheme.dp(context, 16.0f);
+            headerBodyParams.rightMargin = NativeTheme.dp(context, 16.0f);
+            headerBodyParams.topMargin = statusBar(context) + NativeTheme.dp(context, 9.0f);
             this.spaceHeader.addView(headerBody, headerBodyParams);
+
+            FrameLayout topRow = new FrameLayout(context);
+            headerBody.addView(topRow, new LinearLayout.LayoutParams(-1, NativeTheme.dp(context, 84.0f)));
+
             this.spaceRing = new FrameLayout(context);
-            GradientDrawable ringBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, NativeTheme.ownerRingColors(context, 0L));
-            ringBg.setShape(1);
+            GradientDrawable ringBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                NativeTheme.ownerRingColors(context, 0L));
+            ringBg.setShape(GradientDrawable.OVAL);
+            ringBg.setStroke(Math.max(1, NativeTheme.dp(context, 1.5f)),
+                NativeTheme.isDark(context) ? 0x55FFFFFF : 0xB3FFFFFF);
             this.spaceRing.setBackground(ringBg);
-            FrameLayout.LayoutParams ringParams = new FrameLayout.LayoutParams(NativeTheme.dp(context, 60.0f), NativeTheme.dp(context, 60.0f));
-            ringParams.leftMargin = NativeTheme.dp(context, 16.0f);
-            ringParams.gravity = 8388627;
-            headerBody.addView(this.spaceRing, ringParams);
+            this.spaceRing.setElevation(NativeTheme.dp(context, 2.0f));
+            FrameLayout.LayoutParams ringParams = new FrameLayout.LayoutParams(
+                NativeTheme.dp(context, 70.0f), NativeTheme.dp(context, 70.0f));
+            ringParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            topRow.addView(this.spaceRing, ringParams);
+
             this.spaceAvatar = new ImageView(context);
             this.spaceAvatar.setBackground(NativeTheme.circle(NativeTheme.tertiary(context)));
             this.spaceAvatar.setClipToOutline(true);
-            FrameLayout.LayoutParams avatarParams = new FrameLayout.LayoutParams(NativeTheme.dp(context, 54.0f), NativeTheme.dp(context, 54.0f));
-            avatarParams.gravity = 17;
+            FrameLayout.LayoutParams avatarParams = new FrameLayout.LayoutParams(
+                NativeTheme.dp(context, 58.0f), NativeTheme.dp(context, 58.0f));
+            avatarParams.gravity = Gravity.CENTER;
             this.spaceRing.addView(this.spaceAvatar, avatarParams);
+
             LinearLayout info = new LinearLayout(context);
-            info.setOrientation(1);
+            info.setOrientation(LinearLayout.VERTICAL);
             FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(-1, -2);
-            infoParams.leftMargin = NativeTheme.dp(context, 88.0f);
-            infoParams.rightMargin = NativeTheme.dp(context, 154.0f);
-            infoParams.gravity = 8388627;
-            headerBody.addView(info, infoParams);
+            infoParams.leftMargin = NativeTheme.dp(context, 82.0f);
+            infoParams.rightMargin = NativeTheme.dp(context, 94.0f);
+            infoParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            topRow.addView(info, infoParams);
+
             this.spaceName = new TextView(context);
             this.spaceName.setTextColor(NativeTheme.foreground(context));
-            this.spaceName.setTextSize(2, 18.0f);
+            this.spaceName.setTextSize(2, 19.0f);
             this.spaceName.setTypeface(NativeTheme.boldTypeface());
             this.spaceName.setSingleLine(true);
             this.spaceName.setEllipsize(TextUtils.TruncateAt.END);
+            this.spaceName.setShadowLayer(NativeTheme.dp(context, 3.0f), 0.0f,
+                NativeTheme.dp(context, 1.0f),
+                NativeTheme.isDark(context) ? 0x80000000 : 0x26000000);
             info.addView(this.spaceName, new LinearLayout.LayoutParams(-1, -2));
+
+            LinearLayout metaRow = new LinearLayout(context);
+            metaRow.setOrientation(LinearLayout.HORIZONTAL);
+            metaRow.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams metaParams = new LinearLayout.LayoutParams(-1, -2);
+            metaParams.topMargin = NativeTheme.dp(context, 4.0f);
+            info.addView(metaRow, metaParams);
+
             this.spaceUid = new TextView(context);
             this.spaceUid.setTextColor(NativeTheme.secondary(context));
-            this.spaceUid.setTextSize(2, 9.5f);
+            this.spaceUid.setTextSize(2, 10.0f);
             this.spaceUid.setTypeface(NativeTheme.numberTypeface());
             this.spaceUid.setSingleLine(true);
-            LinearLayout.LayoutParams uidParams = new LinearLayout.LayoutParams(-1, -2);
-            uidParams.topMargin = NativeTheme.dp(context, 1.0f);
-            info.addView(this.spaceUid, uidParams);
+            metaRow.addView(this.spaceUid, new LinearLayout.LayoutParams(-2, -2));
+
+            this.spaceFans = new TextView(context);
+            this.spaceFans.setTextColor(NativeTheme.foreground(context));
+            this.spaceFans.setTextSize(2, 10.0f);
+            this.spaceFans.setTypeface(NativeTheme.bodyTypeface());
+            this.spaceFans.setSingleLine(true);
+            this.spaceFans.setGravity(Gravity.CENTER);
+            this.spaceFans.setPadding(NativeTheme.dp(context, 8.0f), NativeTheme.dp(context, 2.0f),
+                NativeTheme.dp(context, 8.0f), NativeTheme.dp(context, 2.0f));
+            GradientDrawable fansBg = NativeTheme.rounded(
+                NativeTheme.isDark(context) ? 0x2EFFFFFF : 0x73FFFFFF, NativeTheme.dp(context, 11.0f));
+            fansBg.setStroke(Math.max(1, NativeTheme.dp(context, 0.6f)),
+                NativeTheme.isDark(context) ? 0x3DFFFFFF : 0x80FFFFFF);
+            this.spaceFans.setBackground(fansBg);
+            LinearLayout.LayoutParams fansParams = new LinearLayout.LayoutParams(-2, -2);
+            fansParams.leftMargin = NativeTheme.dp(context, 8.0f);
+            metaRow.addView(this.spaceFans, fansParams);
+
             this.spaceSign = new TextView(context);
             this.spaceSign.setTextColor(NativeTheme.secondary(context));
-            this.spaceSign.setTextSize(2, 10.5f);
+            this.spaceSign.setTextSize(2, 11.0f);
             this.spaceSign.setTypeface(NativeTheme.bodyTypeface());
-            this.spaceSign.setSingleLine(true);
+            this.spaceSign.setMaxLines(2);
             this.spaceSign.setEllipsize(TextUtils.TruncateAt.END);
+            this.spaceSign.setLineSpacing(NativeTheme.dp(context, 1.0f), 1.05f);
             LinearLayout.LayoutParams signParams = new LinearLayout.LayoutParams(-1, -2);
-            signParams.topMargin = NativeTheme.dp(context, 2.0f);
+            signParams.topMargin = NativeTheme.dp(context, 4.0f);
             info.addView(this.spaceSign, signParams);
-            this.spaceFans = new TextView(context);
-            this.spaceFans.setTextColor(NativeTheme.secondary(context));
-            this.spaceFans.setTextSize(2, 10.0f);
-            this.spaceFans.setTypeface(NativeTheme.numberTypeface());
-            this.spaceFans.setSingleLine(true);
-            LinearLayout.LayoutParams fansParams = new LinearLayout.LayoutParams(-1, -2);
-            fansParams.topMargin = NativeTheme.dp(context, 2.0f);
-            info.addView(this.spaceFans, fansParams);
-            this.spaceFollow = new TextView(context);
-            this.spaceFollow.setTextSize(2, 11.5f);
-            this.spaceFollow.setTypeface(NativeTheme.titleTypeface());
-            this.spaceFollow.setGravity(17);
-            this.spaceFollow.setPadding(NativeTheme.dp(context, 13.0f), 0, NativeTheme.dp(context, 13.0f), 0);
-            this.spaceFollow.setOnClickListener(new View.OnClickListener() {
-        final VideoListView f$0 = VideoListView.this; // from class: com.bibiagent.app.VideoListView$$ExternalSyntheticLambda0
-                @Override // android.view.View.OnClickListener
-                public final void onClick(View view) {
-                    this.f$0.lambda$new$0(view);
-                }
-            });
+
+            // 私信 / 关注 stack vertically on the right, filling the full card height.
+            LinearLayout spaceActions = new LinearLayout(context);
+            spaceActions.setOrientation(LinearLayout.VERTICAL);
+            spaceActions.setGravity(Gravity.CENTER_VERTICAL);
+            FrameLayout.LayoutParams actionsParams = new FrameLayout.LayoutParams(
+                NativeTheme.dp(context, 84.0f), -1);
+            actionsParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            topRow.addView(spaceActions, actionsParams);
+
             this.spaceMessage = new TextView(context);
             this.spaceMessage.setText("私信");
-            this.spaceMessage.setTextSize(2, 11.5f);
+            this.spaceMessage.setTextSize(2, 12.5f);
             this.spaceMessage.setTypeface(NativeTheme.titleTypeface());
-            this.spaceMessage.setGravity(17);
-            this.spaceMessage.setPadding(NativeTheme.dp(context, 13.0f), 0, NativeTheme.dp(context, 13.0f), 0);
+            this.spaceMessage.setGravity(Gravity.CENTER);
+            this.spaceMessage.setIncludeFontPadding(false);
+            this.spaceMessage.setSingleLine(true);
             this.spaceMessage.setTextColor(NativeTheme.foreground(context));
-            GradientDrawable messageBg = NativeTheme.rounded(NativeTheme.isDark(context) ? 352321535 : 218103808, NativeTheme.dp(context, 18.0f));
-            messageBg.setStroke(Math.max(1, NativeTheme.dp(context, 0.5f)), NativeTheme.hairline(context));
+            GradientDrawable messageBg = NativeTheme.rounded(
+                NativeTheme.isDark(context) ? 0x2EFFFFFF : 0x66FFFFFF, NativeTheme.dp(context, 19.0f));
+            messageBg.setStroke(Math.max(1, NativeTheme.dp(context, 0.8f)),
+                NativeTheme.isDark(context) ? 0x47FFFFFF : 0x8CFFFFFF);
             this.spaceMessage.setBackground(messageBg);
             this.spaceMessage.setOnClickListener(new View.OnClickListener() {
                 @Override // android.view.View.OnClickListener
@@ -223,17 +281,24 @@ final class VideoListView extends FrameLayout {
                     }
                 }
             });
-            LinearLayout spaceActions = new LinearLayout(context);
-            spaceActions.setOrientation(0);
-            spaceActions.setGravity(17);
-            FrameLayout.LayoutParams actionsParams = new FrameLayout.LayoutParams(-2, NativeTheme.dp(context, 34.0f));
-            actionsParams.gravity = 8388629;
-            actionsParams.rightMargin = NativeTheme.dp(context, 16.0f);
-            headerBody.addView(spaceActions, actionsParams);
-            LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(-2, -1);
-            messageParams.rightMargin = NativeTheme.dp(context, 8.0f);
+
+            this.spaceFollow = new TextView(context);
+            this.spaceFollow.setTextSize(2, 12.5f);
+            this.spaceFollow.setTypeface(NativeTheme.titleTypeface());
+            this.spaceFollow.setGravity(Gravity.CENTER);
+            this.spaceFollow.setIncludeFontPadding(false);
+            this.spaceFollow.setSingleLine(true);
+            this.spaceFollow.setOnClickListener(new View.OnClickListener() {
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    VideoListView.this.toggleSpaceFollow();
+                }
+            });
+
+            LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(-1, 0, 1.0f);
+            messageParams.bottomMargin = NativeTheme.dp(context, 7.0f);
             spaceActions.addView(this.spaceMessage, messageParams);
-            spaceActions.addView(this.spaceFollow, new LinearLayout.LayoutParams(-2, -1));
+            spaceActions.addView(this.spaceFollow, new LinearLayout.LayoutParams(-1, 0, 1.0f));
             updateSpaceFollowStyle();
         } else {
             this.spaceHeader = null;
@@ -288,7 +353,7 @@ final class VideoListView extends FrameLayout {
         addView(this.status, statusParams);
         if (mode == Mode.SPACE) {
             int side = NativeTheme.dp(context, 10.0f);
-            int topGap = statusBar(context) + NativeTheme.dp(context, 168.0f);
+            int topGap = statusBar(context) + NativeTheme.dp(context, 158.0f);
             this.list.setPadding(side, topGap, side, NativeTheme.dp(context, 112.0f) + navigationBar(context));
             buildSortDock();
             this.spaceHeader.bringToFront();
@@ -313,18 +378,25 @@ final class VideoListView extends FrameLayout {
         }
     }
 
-    /** Drawer-style sort switcher under the owner card (pink pill slides between tabs). */
+    /** Glass segmented switcher at the bottom of the UP hero card. */
     private void buildSortDock() {
         Context context = getContext();
         this.sortTabsWrap = new FrameLayout(context);
-        this.sortTabsWrap.setBackground(null);
-        this.sortTabsWrap.setPadding(NativeTheme.dp(context, 16.0f), NativeTheme.dp(context, 3.0f),
-            NativeTheme.dp(context, 16.0f), NativeTheme.dp(context, 3.0f));
+        GradientDrawable wrapBg = NativeTheme.rounded(
+            NativeTheme.isDark(context) ? 0x2EFFFFFF : 0x52FFFFFF, NativeTheme.dp(context, 22.0f));
+        wrapBg.setStroke(Math.max(1, NativeTheme.dp(context, 0.8f)),
+            NativeTheme.isDark(context) ? 0x3DFFFFFF : 0x80FFFFFF);
+        this.sortTabsWrap.setBackground(wrapBg);
+        this.sortTabsWrap.setPadding(NativeTheme.dp(context, 3.0f), NativeTheme.dp(context, 3.0f),
+            NativeTheme.dp(context, 3.0f), NativeTheme.dp(context, 3.0f));
         this.sortIndicator = new View(context);
-        GradientDrawable indicatorBg = NativeTheme.rounded(NativeTheme.tabPill(context), NativeTheme.dp(context, 10.0f));
+        GradientDrawable indicatorBg = NativeTheme.rounded(
+            NativeTheme.tabPill(context), NativeTheme.dp(context, 19.0f));
+        indicatorBg.setStroke(Math.max(1, NativeTheme.dp(context, 0.7f)),
+            NativeTheme.tabPillStroke(context));
         this.sortIndicator.setBackground(indicatorBg);
         this.sortTabsWrap.addView(this.sortIndicator,
-            new FrameLayout.LayoutParams(0, NativeTheme.dp(context, 42.0f), Gravity.TOP | Gravity.START));
+            new FrameLayout.LayoutParams(0, NativeTheme.dp(context, 38.0f), Gravity.TOP | Gravity.START));
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -344,15 +416,15 @@ final class VideoListView extends FrameLayout {
                 setOrder("click");
             }
         });
-        LinearLayout.LayoutParams first = new LinearLayout.LayoutParams(0, NativeTheme.dp(context, 42.0f), 1.0f);
-        first.leftMargin = NativeTheme.dp(context, 3.0f);
-        first.rightMargin = NativeTheme.dp(context, 3.0f);
-        LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(0, NativeTheme.dp(context, 42.0f), 1.0f);
-        second.leftMargin = NativeTheme.dp(context, 3.0f);
-        second.rightMargin = NativeTheme.dp(context, 3.0f);
+        LinearLayout.LayoutParams first = new LinearLayout.LayoutParams(0, NativeTheme.dp(context, 38.0f), 1.0f);
+        first.leftMargin = NativeTheme.dp(context, 2.0f);
+        first.rightMargin = NativeTheme.dp(context, 2.0f);
+        LinearLayout.LayoutParams second = new LinearLayout.LayoutParams(0, NativeTheme.dp(context, 38.0f), 1.0f);
+        second.leftMargin = NativeTheme.dp(context, 2.0f);
+        second.rightMargin = NativeTheme.dp(context, 2.0f);
         row.addView(this.latestSort, first);
         row.addView(this.playSort, second);
-        this.sortTabsWrap.addView(row, new FrameLayout.LayoutParams(-1, NativeTheme.dp(context, 42.0f)));
+        this.sortTabsWrap.addView(row, new FrameLayout.LayoutParams(-1, NativeTheme.dp(context, 38.0f)));
         this.sortTabsWrap.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int left, int top, int right, int bottom,
@@ -360,8 +432,11 @@ final class VideoListView extends FrameLayout {
                 if ((right - left) != (oldRight - oldLeft)) positionSortIndicator(false);
             }
         });
-        FrameLayout.LayoutParams wrapParams = new FrameLayout.LayoutParams(-1, NativeTheme.dp(context, 48.0f));
+        FrameLayout.LayoutParams wrapParams = new FrameLayout.LayoutParams(-1, NativeTheme.dp(context, 44.0f));
         wrapParams.gravity = Gravity.BOTTOM;
+        wrapParams.leftMargin = NativeTheme.dp(context, 16.0f);
+        wrapParams.rightMargin = NativeTheme.dp(context, 16.0f);
+        wrapParams.bottomMargin = NativeTheme.dp(context, 12.0f);
         this.spaceHeader.addView(this.sortTabsWrap, wrapParams);
         updateSortButtons(false);
     }
@@ -369,9 +444,11 @@ final class VideoListView extends FrameLayout {
     private TextView sortButton(String label) {
         TextView button = new TextView(getContext());
         button.setText(label);
-        button.setTextSize(2, 14.0f);
+        button.setTextSize(2, 13.5f);
         button.setTypeface(NativeTheme.titleTypeface());
         button.setGravity(17);
+        button.setSingleLine(true);
+        button.setIncludeFontPadding(false);
         button.setClickable(true);
         button.setFocusable(true);
         button.setBackground(null);
@@ -625,10 +702,18 @@ final class VideoListView extends FrameLayout {
         if (!face.isEmpty()) {
             Glide.with(getContext()).load(face).transform(new CircleCrop()).into(this.spaceAvatar);
         }
-        this.spaceHeader.setBackground(NativeTheme.ownerSheetGradient(getContext(), follower, NativeTheme.dp(getContext(), 18.0f)));
+        this.spaceHeader.setBackground(NativeTheme.ownerGlassBase(getContext(), follower, NativeTheme.dp(getContext(), 28.0f)));
+        if (this.spaceAmbient != null) {
+            this.spaceAmbient.setFollowers(follower);
+        }
+        if (this.spaceGlassTint != null) {
+            this.spaceGlassTint.setBackground(NativeTheme.ownerGlassTint(getContext(), follower));
+        }
         if (this.spaceRing != null) {
             GradientDrawable ring = new GradientDrawable(GradientDrawable.Orientation.TL_BR, NativeTheme.ownerRingColors(getContext(), follower));
             ring.setShape(1);
+            ring.setStroke(Math.max(1, NativeTheme.dp(getContext(), 1.5f)),
+                NativeTheme.isDark(getContext()) ? 0x55FFFFFF : 0xB3FFFFFF);
             this.spaceRing.setBackground(ring);
         }
         this.spaceHeader.bringToFront();
@@ -647,18 +732,22 @@ final class VideoListView extends FrameLayout {
         if (this.spaceFollowBusy) {
             f = 0.55f;
         } else {
-            f = this.spaceFollowing ? 0.6f : 1.0f;
+            f = 1.0f;
         }
         textView.setAlpha(f);
         if (this.spaceFollowing) {
             this.spaceFollow.setText("已关注");
-            this.spaceFollow.setTextColor(NativeTheme.navBlue(getContext()));
-            this.spaceFollow.setBackground(NativeTheme.rounded(NativeTheme.navBlue(getContext()) & 553648127, NativeTheme.dp(getContext(), 18.0f)));
+            this.spaceFollow.setTextColor(NativeTheme.foreground(getContext()));
+            GradientDrawable bg = NativeTheme.rounded(
+                NativeTheme.isDark(getContext()) ? 0x33FFFFFF : 0x73FFFFFF, NativeTheme.dp(getContext(), 19.0f));
+            bg.setStroke(Math.max(1, NativeTheme.dp(getContext(), 0.8f)),
+                NativeTheme.isDark(getContext()) ? 0x47FFFFFF : 0x8CFFFFFF);
+            this.spaceFollow.setBackground(bg);
         } else {
             this.spaceFollow.setText("关注");
-            this.spaceFollow.setTextColor(NativeTheme.foreground(getContext()));
-            GradientDrawable bg = NativeTheme.rounded(NativeTheme.isDark(getContext()) ? 352321535 : 218103808, NativeTheme.dp(getContext(), 18.0f));
-            bg.setStroke(Math.max(1, NativeTheme.dp(getContext(), 0.5f)), NativeTheme.hairline(getContext()));
+            this.spaceFollow.setTextColor(0xFFFFFFFF);
+            GradientDrawable bg = NativeTheme.rounded(NativeTheme.TAB_PINK, NativeTheme.dp(getContext(), 19.0f));
+            bg.setStroke(Math.max(1, NativeTheme.dp(getContext(), 0.7f)), 0x40FFFFFF);
             this.spaceFollow.setBackground(bg);
         }
     }
