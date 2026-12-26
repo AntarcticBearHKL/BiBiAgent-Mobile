@@ -1,91 +1,97 @@
-# BiiBiiAgent-Mobile
+<p align="center">
+  <img src="docs/icon.jpg" alt="BiiBiiAgent 哔哔姬" width="300">
+</p>
 
-哔哔姬移动端 — native iOS + Android Bilibili video client. The app contains **no
-WebView, HTML, CSS, JavaScript, local web server, or bundled web UI**.
+# BiiBiiAgent（哔哔姬）移动端
 
-- iOS: Swift, UIKit, AVFoundation, AVKit.
-- Android: Java, Android Views, Media3/ExoPlayer.
-- Both platforms use the same screen structure, labels, spacing, colours and
-  interaction rules, documented in [NATIVE_SPEC.md](NATIVE_SPEC.md).
+哔哔姬是一个原生写的 B 站移动客户端，英文名叫 BiiBiiAgent。Android 用 Java + Android View + Media3/ExoPlayer，iOS 用 Swift + UIKit + AVFoundation/AVPlayer；界面里没有 WebView、没有内嵌 H5/JS 页面，也没有本地网页服务器，数据请求、播放和弹幕都是原生代码直接处理。
 
-## Repository layout
+下面按功能实际用起来的样子盘一遍当前版本。Android 端已经包含全部最新改动，iOS 端沿用同一套原生架构和页面规范，具体控件和交互约定写在 [NATIVE_SPEC.md](NATIVE_SPEC.md)。
 
-| Path | Role |
+- 最新安装包：[Releases](https://github.com/AntarcticBearHKL/BiiBiiAgent-Mobile/releases)
+- 桌面端仓库：[BiiBiiAgent-Desktop](https://github.com/AntarcticBearHKL/BiiBiiAgent-Desktop)
+- 签名和发布流程：[SIGNING.md](SIGNING.md)
+
+## 首页和刷视频
+
+- 首页支持两套浏览方式：**Bilibili 模式**是双列视频网格，**抖音模式**是全屏单列视频流，可以再选传统/竖屏样式、全屏模式和推荐来源；不想看已经看过的内容可以打开「过滤看过的」。
+- 视频卡片会静音循环播放当前聚焦视频的 360P 预览，底部有细进度条；播放量按数值大小变色，UP 主头像、时长和标题都在卡片上，点 UP 主头像直接进个人页。
+- 抖音模式下的滚动用了自己写的**无摩擦模式**：松手后按指数衰减曲线继续滑行，速度慢慢降下来，不会硬停；设置里可以单独开关，首次进入还有三页引导（首页模式 → 左右滑动搜索 → 无摩擦模式）。
+- 底部是全局磨砂玻璃工具栏，上滑会展开完整入口：视频流、动态、AI、收藏夹、稍后再看、播放历史、搜索、消息、私信、通知和设置；在首页上滑/下滑工具栏都能跟手展开收起。
+- 页面边缘左右滑动可以直接呼出或关闭搜索，抽屉、搜索页和输入框都带跟手拖拽；首页下拉可以刷新推荐。
+- 新手引导不是单独做一套假页面，而是直接盖在真实页面上：首页手势引导、无摩擦模式引导，以及各页面的首次提示；设置 → 外观 → 使用教程里可以重看任意页面的引导或重置全部标记。
+- 首次进来会用真实数据预热首页和常用页面；本地还缓存了推荐来源、播放记录、关注状态等内容。
+
+## 搜索、登录和个人页
+
+- 原生扫码登录：直接调 B 站 passport 接口轮询二维码，不打开网页登录页；支持扫码、已扫码待确认、自动换码和登录失效提示。
+- 搜索页有空搜索热榜、输入联想和建议词、视频/UP 主搜索结果；结果列表里的视频行和 AI 回复里的视频卡片是同一种组件，点开就能播。
+- 消息页分私信和通知，可以看未读、会话列表和私信对话；动态页看关注 UP 的动态流和动态详情。
+- 「我的」页集中放账号信息和各个模块入口：推荐、热门、排行、番剧、影视、分区、关注、收藏、历史、动态、Agent、会员中心、我的主页等；播放历史和收藏夹支持翻页、筛选、删除和新建收藏夹。
+- 会员中心能看大会员状态、到期时间、每日经验任务和最近经验记录；UP 主个人页也能显示 UID、粉丝数和签名。
+
+## UP 主页面和视频详情
+
+- UP 主页面是通栏的**磨砂玻璃卡片**：底层用全局 `FrostedBackdropView` 把 UP 主等级配色（`ownerGradientColors` / 环色）做成模糊色场，再叠半透明染色，保留不同等级原本的色调；卡片高度压得比较紧凑。
+- 头像、昵称、UID、粉丝数和签名在左侧；「私信」和「关注」两个按钮在右侧上下排列，占满右侧高度；关注后状态会同步到本地。
+- 底部「新发布 / 播放量」是玻璃胶囊分段切换，选中项有滑动胶囊和粉色文字，切换会重新加载列表并保留排序结果。
+- 视频详情页的 UP 主卡片用的是同一套磨砂玻璃 + 等级染色效果，多个 UP 主时是可以横向翻的叠卡；视频详情还会显示 UP 最新视频和 UP 最赞视频。
+- UP 主主页、视频详情、收藏夹抽屉、搜索和播放器里的玻璃面板都统一走全局模糊组件，不会各自画一套假毛玻璃。
+
+## 播放器和播放体验
+
+- 竖屏播放页打开即播：16:9 视频全宽居中，四周是当前视频的实时模糊放大背景，状态栏保持可见；点画面显示/隐藏悬浮控制条，3 秒左右自动隐藏。
+- 视频上滑把播放器顶到状态栏下方并拉出评论区，下滑回到居中舞台；在居中舞台下滑把窗口缩小并关闭，返回首页；手机横过来自动进入横屏全屏播放器。
+- 手势基本覆盖日常操作：长按 2 倍速（松手恢复）、精确刻度进度轮盘（按 5 秒/1 秒/半秒分刻度，拖动或滚轮调整）、上滑拉出评论区/下滑回舞台、左右滑动切换相关推荐和视频详情、左右边缘滑动打开搜索。
+- 画质切换、弹幕开关、循环模式、DASH/渐进源切换、广告分段自动跳过，以及上下滑切换半屏/全屏播放都可以在设置里调。
+- 小窗播放（Android PiP / iOS AVKit PiP）只在真正切到后台且正在播放时进入，从 PiP 回来能接着播；关闭播放器不会误进小窗。
+- 锁屏播放、后台音频、10 段均衡器、预设音效和音量统一都有；侧躺模式可以单独打开。
+- 播放页双指画圈可以圈出画面里的东西直接问 AI；播放进度会记到本机，重新打开从上次位置继续，结尾 3 秒会自动从头开始。
+- 原生播放器支持 UGC 渐进/DASH、番剧分集、直播 HLS；相关推荐和详情、评论一起放在底部玻璃 dock 里，左右滑或者点 dock 都能切。
+
+## 弹幕和评论
+
+- 弹幕是原生覆盖层：支持滚动/顶部/底部弹幕、透明度、字号、速度、显示区域、屏蔽规则、智能云屏蔽和弹幕设置弹窗；直播用 WBI 签名的 WebSocket 弹幕列。
+- 播放页有弹幕输入和发送、弹幕开关、加载失败时点一下重试；同时保留完整的弹幕加载日志方便排查。
+- 评论区是扁平的原生排版：38dp 圆头像、半粗昵称、IP 属地、点赞/回复数、相对时间、分隔线和楼中楼缩进回复；支持展开更多回复、排序切换、图片条和双指/双击查看大图。
+- 评论和视频详情、相关推荐一样，可以直接在播放页底部切换，不用退回首页。
+
+## AI 陪看和 Agent
+
+- **AI 陪看**：打开带 BV 号的视频后可以对当前视频做分析，侧栏给出「视频速览」和「片段导引」两部分；片段导引带时间轴刻度、当前播放位置和首帧缩略图，点时间点直接跳转。分析过程中会边生成边更新，可以继续在下方追问；关闭视频会停在当前轮次，重新打开继续。
+- **Agent 页**：从底部 AI 入口进来就是完整对话页。支持 OpenCode Go、HKL（ANTARCTICBEAR）以及自定义 OpenAI 兼容服务；Provider 设置页可以管理多个服务商、Base URL、API Key、模型、连接测试和模型目录。
+- 对话是流式输出，思考过程和工具调用、工具结果都能展开看；回复按 Markdown 渲染，代码块里的 `video` 区块会变成视频卡片；所有对话存在本机，可以按会话继续聊、重命名/删除或清空。
+- Agent 内置 44 个工具，覆盖：首页/搜索/热门榜单和视频信息，视频字幕、弹幕、评论、分 P、视频内搜索、高能时间段、逐段抽帧拼图和海报草稿；UP 主信息/投稿/关注，收藏夹管理、历史、稍后再看、动态、私信和消息；收藏/投币/点赞/三连等操作；网页搜索、口味分析、观看统计、Profile 知识和视频知识库、工作区文件读写；以及等待工具等。
+- 模型调用支持多家 Provider 和自定义接口，会记录每个会话的 token、耗时和估算费用；流式请求可以中途取消，工具调用有重试和取消保护。
+- 语音方面支持画圈问画面，把视频当前帧或圈选区域作为图片发给模型。
+
+## 设置和更新
+
+设置页按组整理：
+
+- **外观**：色彩主题（跟随系统 / 浅色 / 深色）、侧躺模式、无摩擦模式、使用教程。
+- **播放**：默认画质、小窗播放、锁屏播放、上下滑切换半屏/全屏、左右边缘滑动打开搜索、自动跳过广告分段。
+- **音效**：启用音效、音量统一、均衡器（10 段，可拖动节点和恢复默认）。
+- **存储**：缓存管理和占用大小。
+- **播放列表**：首页布局、抖音模式的传统/竖屏样式、推荐来源、全屏模式、过滤看过的。
+- **弹幕**：弹幕总开关和详细设置。
+- **账号**：当前账号信息、登录/退出。
+- **更新**：检查更新、下载测试版、自动更新。GitHub Releases 支持稳定版和测试版两个通道：默认只看正式版，打开「下载测试版」后会同时考虑 prerelease；更新包会下载到本机并调起系统安装器，下载时显示进度，安装前校验版本号。
+
+浅色主题是纯白 `#FFFFFF`，深色主题是纯黑 `#000000`；全局字体统一打包了阿里巴巴普惠体 3.0。应用图标是 1024 画的蓝发角色插画，Android 自适应图标和旧版 PNG 图标都按各密度生成了。
+
+## 仓库结构
+
+| 路径 | 内容 |
 | --- | --- |
-| `ios-native/` | iOS app, XcodeGen project, Swift sources |
-| `app/` | Android app, Gradle project, Java sources |
-| `NATIVE_SPEC.md` | Shared product/design/behaviour contract |
-| `ARCHITECTURE.md` | Native architecture and data flow |
+| `ios-native/` | iOS 工程、XcodeGen 配置和 Swift 源码 |
+| `app/` | Android 工程、Gradle 配置和 Java 源码 |
+| `NATIVE_SPEC.md` | 双端页面、交互和间距规范 |
+| `ARCHITECTURE.md` | 原生分层、播放流程和数据流 |
+| `SIGNING.md` | Android 签名、更新通道和 iOS 构建说明 |
+| `docs/icon.jpg` | 应用头图/图标原图 |
 
-## Implemented features
-
-- Native vertical video feed with muted 360P previews, home card layout,
-  magnitude-coloured play counts and 50pt avatar.
-- Interactive toolbar: 72pt glass bar with an 18pt radius, mounted 8pt above
-  the physical bottom, with a full-height selection highlight that touches the
-  bar edges and springs between tabs with an icon bounce and haptic.
-- Feed previews show a slim inset progress bar with an accent-blue played span
-  and a glowing head on the focused card.
-- Interactive navigation: finger-following left drawer (right drag opens,
-  left drag closes, feed recedes live) and finger-following search open/close.
-- Portrait player: the video opens centred and playing at full width with
-  square edges over a full-screen live blurred copy of the same video, with the
-  status bar visible, no progress panel until tapped, and full-screen danmaku;
-  swipe up to pin the video below the status bar and reveal the redesigned
-  comments, pull the comments down from the top to spring back to the centre
-  stage, and swipe down on the centre stage to shrink and close with a rounded
-  window.
-- Rotates to the full-screen landscape player when the phone is physically
-  rotated (device orientation drives the geometry request) and returns to
-  portrait on close.
-- Related-video panel on left swipe, using the home card feed; selecting a card
-  replaces the current playback with no navigation stack.
-- Video-details panel on right swipe, with 画质, 弹幕设置 and 循环模式 at the
-  bottom; the old upward settings menu is gone.
-- Native player: UGC progressive/DASH-capable source, PGC episodes, live HLS,
-  quality/speed cycling, follow, 2x long-press, precision progress wheel,
-  pull-down-to-window in landscape, comments, danmaku overlay and danmaku
-  input.
-- System PiP:
-  - iOS AVKit inline PiP.
-  - Android `onUserLeaveHint`.
-  - Pulling the player closed never enters PiP.
-- Native QR login (Bilibili passport), no web login page.
-- Native search with drag tracking, hot-search list, live suggestions and
-  result list.
-- 推荐 / 关注 / 动态 / 养鱼 tabs.
-- 我的 hub with account and modules: 热门, 排行, 番剧, 影视, 直播, 分区,
-  收藏, 历史, 关注, 动态, 消息, 会员中心, 养鱼, 设置, 我的主页.
-- Native module lists and pagination; UP space; season episode lists.
-- Member centre with VIP status, daily experience tasks and recent exp log.
-- Live player with a native WBI-signed WebSocket danmaku column.
-- Comments with native input and one-tap nested reply lists, in a flat minimal
-  layout with aligned avatars, semibold names, right-aligned relative times,
-  generous line spacing and text-column separators; danmaku load/send/toggle.
-- AI Agent page opened from the bottom Agent tab as a full-screen conversation:
-  OpenCode Go chat completions (`deepseek-v4.1-flash`, streaming thinking and
-  replies), desktop-style foldable tool calls/results, markdown rendering,
-  saved local history and API-key settings; the conversational tool set covers
-  Bilibili discovery, subtitles, danmaku, comments, frame contact-sheet clips,
-  web search, account reads, workspace files, knowledge bases and poster drafts.
-  Final replies are Markdown; a `video` fenced code block (one BVID per line)
-  renders as the same native video row used by search results and opens the
-  player on tap.
-- Settings: theme system/light/dark, default quality, account, about.
-- First-visit guides are mask overlays over the real pages instead of a
-  standalone tutorial page: the home feed shows a gesture-only scrim that
-  blocks taps and asks the user to swipe up to expand the real bottom toolbar
-  live (swipe down closes); other pages spotlight the relevant real controls
-  with a compact coach card. Settings › 外观 › 使用教程 replays any page guide
-  or resets all first-visit markers.
-- Light theme pure `#FFFFFF`; dark theme pure `#000000`.
-
-The iPhone build is the current reference for the toolbar, drawer, search,
-portrait player, related feed and details panel. Android keeps the same screen
-model; the newest interactive/player changes are being ported to
-`PlayerOverlay` and `GlassTabBarView`.
-
-## Build
+## 构建
 
 ### Android
 
@@ -94,10 +100,18 @@ model; the newest interactive/player changes are being ported to
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
+正式版直接构建 release APK：
+
+```powershell
+.\gradlew.bat :app:assembleRelease
+# 产物：app\build\outputs\apk\release\app-release.apk
+```
+
+当前包名是 `com.biibiagent.app`，版本号 1.0.2（versionCode 1002）。它和旧版 `com.bibiagent.app` 是两个不同的应用，装新包前先卸载旧版哔哔姬；旧版本的数据不会迁移。
+
 ### iOS
 
-The unsigned IPA is built by `.github/workflows/ios-native.yml` on GitHub
-Actions. Locally (macOS):
+iOS 端由 `.github/workflows/ios-native.yml` 在 macOS Runner 上打未签名 IPA。本机（macOS）构建：
 
 ```bash
 cd ios-native
@@ -108,5 +122,4 @@ xcodebuild -project BiiBiiAgent.xcodeproj -scheme BiiBiiAgent \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 ```
 
-For device installation, sign the app with your own team or use Sideloadly.
-See [SIGNING.md](SIGNING.md).
+真机安装请用你自己的 Apple 开发者 Team 重签，或者用 Sideloadly 之类工具装未签名包。
